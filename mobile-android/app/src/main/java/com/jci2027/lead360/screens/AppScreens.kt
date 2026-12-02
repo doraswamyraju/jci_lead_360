@@ -350,14 +350,14 @@ fun ProfileScreen(
         }
     }
 
-    suspend fun uploadLocalImageToServer(localPath: String): String? = withContext(Dispatchers.IO) {
+    suspend fun uploadLocalImageToServer(localPath: String, uploadType: String): String? = withContext(Dispatchers.IO) {
         val rawToken = token ?: return@withContext null
         val file = File(localPath)
         if (!file.exists()) return@withContext null
         val auth = if (rawToken.startsWith("Bearer ")) rawToken else "Bearer $rawToken"
         val reqFile = file.asRequestBody("image/png".toMediaTypeOrNull())
         val part = MultipartBody.Part.createFormData("image", file.name, reqFile)
-        val resp = ApiClient.service.uploadImage(auth, part, "avatar")
+        val resp = ApiClient.service.uploadImage(auth, part, uploadType)
         if (resp.isSuccessful && resp.body()?.success == true) resp.body()?.fileUrl else null
     }
 
@@ -375,7 +375,7 @@ fun ProfileScreen(
 
                 coroutineScope.launch {
                     try {
-                        val uploadedUrl = uploadLocalImageToServer(savedPath)
+                        val uploadedUrl = uploadLocalImageToServer(savedPath, "avatar")
                         if (!uploadedUrl.isNullOrBlank()) {
                             serverPhotoUrl = uploadedUrl
                             prefs.edit()
@@ -421,7 +421,7 @@ fun ProfileScreen(
 
                 coroutineScope.launch {
                     try {
-                        val uploadedLogoUrl = uploadLocalImageToServer(savedPath)
+                        val uploadedLogoUrl = uploadLocalImageToServer(savedPath, "logo")
                         if (!uploadedLogoUrl.isNullOrBlank()) {
                             serverChapterLogoUrl = uploadedLogoUrl
                             prefs.edit().putString("auth_chapter_logo_url", uploadedLogoUrl).apply()
@@ -649,7 +649,7 @@ fun ProfileScreen(
                                     val auth = if (token.startsWith("Bearer ")) token else "Bearer $token"
                                     var latestLogoUrl = serverChapterLogoUrl
                                     if (latestLogoUrl.isNullOrBlank() && !savedChapterLogoPath.isNullOrBlank()) {
-                                        latestLogoUrl = uploadLocalImageToServer(savedChapterLogoPath!!)
+                                        latestLogoUrl = uploadLocalImageToServer(savedChapterLogoPath!!, "logo")
                                         if (!latestLogoUrl.isNullOrBlank()) {
                                             serverChapterLogoUrl = latestLogoUrl
                                             prefs.edit().putString("auth_chapter_logo_url", latestLogoUrl).apply()

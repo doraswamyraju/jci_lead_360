@@ -361,7 +361,7 @@ struct ProfileView: View {
                     }
                     // Upload to server asynchronously and persist URL
                     if let token = token {
-                        if let uploadedUrl = try? await ApiService.shared.uploadImage(token: token, imageData: data, filename: "president_\(Date().timeIntervalSince1970).jpg") {
+                        if let uploadedUrl = try? await ApiService.shared.uploadImage(token: token, imageData: data, filename: "president_\(Date().timeIntervalSince1970).jpg", type: "avatar") {
                             await MainActor.run {
                                 self.serverPhotoUrl = uploadedUrl
                                 UserDefaults.standard.set(uploadedUrl, forKey: "auth_photo_url")
@@ -391,7 +391,7 @@ struct ProfileView: View {
                     }
                     // Live upload chapter logo and sync across app
                     if let token = token {
-                        if let uploadedUrl = try? await ApiService.shared.uploadImage(token: token, imageData: data, filename: "chapter_logo_\(Date().timeIntervalSince1970).png") {
+                        if let uploadedUrl = try? await ApiService.shared.uploadImage(token: token, imageData: data, filename: "chapter_logo_\(Date().timeIntervalSince1970).png", type: "logo") {
                             await MainActor.run {
                                 UserDefaults.standard.set(uploadedUrl, forKey: "auth_chapter_logo_url")
                             }
@@ -481,7 +481,7 @@ struct ProfileView: View {
 
                 var finalLogoUrl = UserDefaults.standard.string(forKey: "auth_chapter_logo_url")
                 if let logo = chapterLogoImage, let pngData = logo.pngData() {
-                    if let uploaded = try? await ApiService.shared.uploadImage(token: token, imageData: pngData, filename: "chapter_logo.png") {
+                    if let uploaded = try? await ApiService.shared.uploadImage(token: token, imageData: pngData, filename: "chapter_logo.png", type: "logo") {
                         finalLogoUrl = uploaded
                         await MainActor.run {
                             UserDefaults.standard.set(uploaded, forKey: "auth_chapter_logo_url")

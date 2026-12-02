@@ -199,9 +199,9 @@ class ApiService {
         return (response as? HTTPURLResponse)?.statusCode == 200
     }
 
-    func uploadImage(token: String?, imageData: Data, filename: String = "profile.jpg") async throws -> String? {
+    func uploadImage(token: String?, imageData: Data, filename: String = "profile.jpg", type: String = "asset") async throws -> String? {
         let boundary = "Boundary-\(UUID().uuidString)"
-        var request = URLRequest(url: URL(string: "\(baseUrl)/api/upload?type=avatar")!)
+        var request = URLRequest(url: URL(string: "\(baseUrl)/api/upload?type=\(type)")!)
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         if let token = token {

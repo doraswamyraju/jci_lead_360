@@ -34,7 +34,22 @@
       max-width: 480px;
       margin: 0 auto;
     }
-    /* Official JCI Card Canvas */
+    .event-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #005BAA, #0097D7);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 151, 215, 0.35);
+      text-align: center;
+    }
+    .event-banner.visible { display: flex; }
     .business-card {
       background: #FFFFFF;
       border-radius: 18px;
@@ -55,6 +70,19 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
+      gap: 10px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chapter-logo-img {
+      height: 36px;
+      max-width: 96px;
+      object-fit: contain;
+      display: none;
+      border-radius: 6px;
     }
     .brand-title {
       font-size: 22px;
@@ -79,6 +107,7 @@
       border-radius: 20px;
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
     }
     .profile-row {
       display: flex;
@@ -87,8 +116,8 @@
       margin-bottom: 20px;
     }
     .avatar-box {
-      width: 80px;
-      height: 80px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: #F1F5F9;
       border: 3px solid #0097D7;
@@ -105,6 +134,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
     .name-title h2 {
       font-size: 19px;
@@ -145,7 +175,6 @@
     .info-item:hover { color: #0097D7; }
     .info-icon { font-size: 15px; }
 
-    /* Interactive Exchange Form */
     .exchange-card {
       background: #FFFFFF;
       border-radius: 18px;
@@ -180,7 +209,7 @@
     .form-control {
       width: 100%;
       padding: 12px 14px;
-      border: 1.5.dp solid #CBD5E1;
+      border: 1.5px solid #CBD5E1;
       border-radius: 10px;
       font-size: 14px;
       font-family: inherit;
@@ -190,6 +219,29 @@
     .form-control:focus {
       border-color: #0097D7;
       box-shadow: 0 0 0 3px rgba(0, 151, 215, 0.15);
+    }
+    .photo-preview-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 10px;
+    }
+    .photo-preview-row.visible { display: flex; }
+    .photo-preview-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #16A34A;
+    }
+    .photo-preview-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #15803D;
     }
     .btn-submit {
       width: 100%;
@@ -208,8 +260,8 @@
       transition: background 0.2s;
     }
     .btn-submit:hover { background: #0284C7; }
-    
-    /* Success Modal View */
+    .btn-submit:disabled { opacity: 0.7; cursor: wait; }
+
     .success-box {
       display: none;
       text-align: center;
@@ -249,14 +301,23 @@
 </head>
 <body>
   <div class="wrapper">
+    <!-- Custom Event Banner (automatically shown when scanned from an Event QR) -->
+    <div id="event-banner" class="event-banner">
+      <span>🎟️</span>
+      <span id="event-banner-text">Event Contact Exchange</span>
+    </div>
+
     <!-- 1. Leader Business Card View -->
     <div class="business-card">
       <div class="card-topbar"></div>
       <div class="card-content">
         <div class="brand-row">
-          <div>
-            <div class="brand-title">JCI</div>
-            <div class="brand-sub" id="display-chapter">JCI Tirupati</div>
+          <div class="brand-left">
+            <img id="chapter-logo-img" class="chapter-logo-img" alt="Chapter Logo" />
+            <div>
+              <div class="brand-title" id="brand-jci-label">JCI</div>
+              <div class="brand-sub" id="display-chapter">JCI Tirupati</div>
+            </div>
           </div>
           <div class="verified-badge">
             <span>✓</span> Verified Leader
@@ -296,7 +357,7 @@
       <div id="form-container">
         <div class="exchange-header">
           <h3>🤝 Reciprocal Contact Exchange</h3>
-          <p>Share your details below to save this Leader's full contact card directly into your phone contacts.</p>
+          <p id="exchange-subtitle">Share your details below to save this Leader's full contact card directly into your phone contacts.</p>
         </div>
 
         <form id="exchange-form">
@@ -336,6 +397,10 @@
             <label for="visitor-photo">Your Photo / Visiting Card (Optional)</label>
             <input type="file" id="visitor-photo" class="form-control" accept="image/*" style="padding: 8px 12px; background: #F8FAFC;" />
             <small style="color: #64748B; font-size: 11px; margin-top: 4px; display: block;">Upload your portrait or visiting card photo to share with Leader</small>
+            <div id="photo-preview-row" class="photo-preview-row">
+              <img id="photo-preview-thumb" class="photo-preview-thumb" alt="Preview" />
+              <span class="photo-preview-text" id="photo-preview-text">Photo ready to attach</span>
+            </div>
           </div>
 
           <button type="submit" class="btn-submit" id="btn-submit">
@@ -362,14 +427,83 @@
   </div>
 
   <script>
-    // Extract leaderId from URL path /card/:leaderId or query
-    const pathParts = window.location.pathname.split('/');
-    const leaderId = pathParts[pathParts.length - 1] || 'usr_president';
+    // Extract leaderId from URL path /card/:leaderId and optional ?event=... parameter
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const leaderId = (pathParts[0] === 'card' && pathParts[1]) ? decodeURIComponent(pathParts[1]) : 'usr_pres_01';
+    const urlParams = new URLSearchParams(window.location.search);
+    const customEventTag = (urlParams.get('event') || urlParams.get('program') || '').trim();
 
-    // Fetch leader profile
+    if (customEventTag) {
+      const banner = document.getElementById('event-banner');
+      document.getElementById('event-banner-text').textContent = `Connecting at: ${customEventTag}`;
+      banner.classList.add('visible');
+      document.getElementById('exchange-subtitle').textContent =
+        `Exchanging contacts at "${customEventTag}". Share your details below to save this Leader's contact card.`;
+    }
+
+    // Compress any mobile camera photo (including large 12MP JPG/HEIC) to <= 800px JPEG (~100KB)
+    // Guarantees upload succeeds cleanly even behind strict reverse-proxy body limits
+    function compressImageFile(file, maxDim = 800, quality = 0.85) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            canvas.toBlob((blob) => {
+              resolve({ blob, dataUrl });
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = () => resolve({ blob: file, dataUrl: '' });
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve({ blob: file, dataUrl: '' });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let preparedPhotoBlob = null;
+    let preparedPhotoDataUrl = '';
+
+    document.getElementById('visitor-photo').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const previewRow = document.getElementById('photo-preview-row');
+      if (!file) {
+        preparedPhotoBlob = null;
+        preparedPhotoDataUrl = '';
+        previewRow.classList.remove('visible');
+        return;
+      }
+      document.getElementById('photo-preview-text').textContent = 'Preparing photo...';
+      previewRow.classList.add('visible');
+      const { blob, dataUrl } = await compressImageFile(file);
+      preparedPhotoBlob = blob;
+      preparedPhotoDataUrl = dataUrl;
+      if (dataUrl) {
+        document.getElementById('photo-preview-thumb').src = dataUrl;
+        const kb = blob ? Math.max(1, Math.round(blob.size / 1024)) : 0;
+        document.getElementById('photo-preview-text').textContent = `✓ Photo attached (${kb} KB) — ready to send`;
+      } else {
+        document.getElementById('photo-preview-text').textContent = `✓ ${file.name} selected`;
+      }
+    });
+
+    // Fetch leader profile (personal photo in avatar, chapter logo in brand bar)
     async function loadLeaderProfile() {
       try {
-        const res = await fetch(`/api/card/profile/${encodeURIComponent(leaderId)}`);
+        const res = await fetch(`/api/card/profile/${encodeURIComponent(leaderId)}?_=${Date.now()}`);
         const data = await res.json();
         if (data.success && data.leader) {
           const l = data.leader;
@@ -382,11 +516,30 @@
           document.getElementById('link-phone').href = `tel:${l.phone}`;
           document.getElementById('link-email').href = `mailto:${l.email}`;
 
+          // Show Chapter LO Logo neatly in brand header (separate from personal avatar)
+          if (l.chapterLogoUrl) {
+            const logoImg = document.getElementById('chapter-logo-img');
+            logoImg.src = `${l.chapterLogoUrl}?v=${Date.now()}`;
+            logoImg.onload = () => {
+              logoImg.style.display = 'block';
+              document.getElementById('brand-jci-label').style.display = 'none';
+            };
+          }
+
+          // Show Leader's personal profile photo in avatar circle
+          const avatarBox = document.getElementById('avatar-container');
+          const initials = (l.name || 'JC').slice(0, 2).toUpperCase();
           if (l.photoUrl) {
-            const avatarBox = document.getElementById('avatar-container');
-            avatarBox.innerHTML = `<img src="${l.photoUrl}" alt="${l.name}">`;
+            const img = document.createElement('img');
+            img.src = `${l.photoUrl}?v=${Date.now()}`;
+            img.alt = l.name;
+            img.onerror = () => {
+              avatarBox.innerHTML = `<span>${initials}</span>`;
+            };
+            avatarBox.innerHTML = '';
+            avatarBox.appendChild(img);
           } else {
-            document.getElementById('avatar-fallback').textContent = l.name.slice(0, 2).toUpperCase();
+            document.getElementById('avatar-fallback').textContent = initials;
           }
         }
       } catch (e) {
@@ -401,26 +554,42 @@
       e.preventDefault();
       const submitBtn = document.getElementById('btn-submit');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving details...';
 
       let uploadedPhotoUrl = '';
+      let fallbackPhotoBase64 = '';
       const photoFileInput = document.getElementById('visitor-photo');
-      if (photoFileInput && photoFileInput.files && photoFileInput.files[0]) {
+      const rawFile = photoFileInput && photoFileInput.files && photoFileInput.files[0];
+
+      if (rawFile) {
+        submitBtn.textContent = 'Uploading your photo...';
         try {
+          if (!preparedPhotoBlob) {
+            const compressed = await compressImageFile(rawFile);
+            preparedPhotoBlob = compressed.blob;
+            preparedPhotoDataUrl = compressed.dataUrl;
+          }
           const formData = new FormData();
-          formData.append('image', photoFileInput.files[0]);
-          const uploadRes = await fetch('/api/upload', {
+          formData.append('image', preparedPhotoBlob || rawFile, 'visitor_photo.jpg');
+          const uploadRes = await fetch('/api/upload?type=contact', {
             method: 'POST',
             body: formData
           });
-          const uploadJson = await uploadRes.json();
-          if (uploadJson.success && uploadJson.fileUrl) {
-            uploadedPhotoUrl = uploadJson.fileUrl;
+          if (uploadRes.ok) {
+            const uploadJson = await uploadRes.json();
+            if (uploadJson.success && uploadJson.fileUrl) {
+              uploadedPhotoUrl = uploadJson.fileUrl;
+            }
           }
         } catch (uploadErr) {
-          console.warn('Photo upload skipped or failed:', uploadErr);
+          console.warn('Direct upload failed, falling back to base64:', uploadErr);
+        }
+        // Fallback: if multipart /api/upload didn't return a URL, attach compressed base64 directly in exchange payload
+        if (!uploadedPhotoUrl && preparedPhotoDataUrl) {
+          fallbackPhotoBase64 = preparedPhotoDataUrl;
         }
       }
+
+      submitBtn.textContent = 'Saving details...';
 
       const payload = {
         leaderId: leaderId,
@@ -430,7 +599,9 @@
         company: document.getElementById('visitor-company').value,
         designation: document.getElementById('visitor-role').value,
         city: document.getElementById('visitor-city').value,
-        photoUrl: uploadedPhotoUrl
+        eventTag: customEventTag || undefined,
+        photoUrl: uploadedPhotoUrl,
+        photoBase64: fallbackPhotoBase64 || undefined
       };
 
       try {
@@ -442,7 +613,6 @@
         const result = await res.json();
 
         if (result.success && result.vcard) {
-          // Create a Blob from the direct vCard payload returned by the exchange API (which contains the embedded base64 PHOTO)
           const vcardBlob = new Blob([result.vcard], { type: 'text/vcard;charset=utf-8' });
           const blobUrl = window.URL.createObjectURL(vcardBlob);
           const dlAnchor = document.createElement('a');
@@ -455,7 +625,6 @@
           document.getElementById('form-container').style.display = 'none';
           document.getElementById('success-container').style.display = 'block';
 
-          // Set fallback link with the blob url
           const dlBtn = document.getElementById('download-vcard-btn');
           dlBtn.href = blobUrl;
           dlBtn.download = `${(result.leader?.name || 'JCI_Leader').replace(/\s+/g, '_')}_JCI.vcf`;
@@ -477,4 +646,3 @@
   </script>
 </body>
 </html>
-

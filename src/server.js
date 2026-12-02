@@ -62,7 +62,11 @@ app.get('/card/:userId/vcf', async (req, res) => {
 
   // Load and embed photo as base64 in vCard (crisp high-res 720x720 JPEG for sharp phone contact display)
   let photoVcardLine = '';
-  const photoPathRel = user.profilePhotoUrl || user.photoUrl;
+  const chapters = db.getChapters() || [];
+  const chapter = chapters.find(c => (c.name || '').toLowerCase() === (user.chapterName || '').toLowerCase()) || chapters[0] || null;
+  const chapterLogo = chapter?.logoUrl || '';
+  const photoCandidates = [user.photoUrl, user.profilePhotoUrl].filter(Boolean);
+  const photoPathRel = photoCandidates.find(u => u !== chapterLogo && !u.toLowerCase().includes('chapter_logo')) || photoCandidates[0] || '';
   if (photoPathRel) {
     try {
       const cleanPath = photoPathRel.startsWith('/') ? photoPathRel.substring(1) : photoPathRel;

@@ -174,7 +174,8 @@ struct ExtractAndReviewSheet: View {
                 uploadedPhotoUrl = try? await ApiService.shared.uploadImage(
                     token: token,
                     imageData: data,
-                    filename: "cardsnap_\(Date().timeIntervalSince1970).jpg"
+                    filename: "cardsnap_\(Date().timeIntervalSince1970).jpg",
+                    type: "card"
                 )
             }
 

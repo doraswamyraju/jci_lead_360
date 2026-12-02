@@ -291,7 +291,7 @@ interface ApiService {
     suspend fun uploadImage(
         @Header("Authorization") token: String,
         @Part image: MultipartBody.Part,
-        @Query("type") type: String = "avatar"
+        @Query("type") type: String = "asset"
     ): Response<UploadImageResponse>
 
     @POST("/api/users/officer-details")

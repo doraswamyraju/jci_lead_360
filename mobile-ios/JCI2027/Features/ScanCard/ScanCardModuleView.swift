@@ -544,7 +544,8 @@ struct ScanCardModuleView: View {
             chapterName: chapterName,
             businessName: contact.company,
             designation: contact.designation,
-            city: contact.city
+            city: contact.city,
+            photoUrl: contact.photoUrl
         )
         Task {
             do {
@@ -640,7 +641,8 @@ struct ScanCardModuleView: View {
                             locationName: formCity,
                             city: formCity,
                             notes: formNotes,
-                            followUpDate: ""
+                            followUpDate: "",
+                            photoUrl: isEditing ? contactToEdit?.photoUrl : nil
                         )
                         if isEditing {
                             if let idx = contacts.firstIndex(where: { $0.id == req.id }) {
@@ -1446,9 +1448,27 @@ struct RolodexContactCard: View {
                                 )
                                 .frame(width: 44, height: 44)
 
-                            Text(String(contact.name.prefix(2)).uppercased())
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundColor(.white)
+                            if let rawPhoto = contact.photoUrl, !rawPhoto.isEmpty {
+                                let fullPhotoUrl = rawPhoto.hasPrefix("http") ? rawPhoto : "\(ApiService.shared.baseUrl)\(rawPhoto)"
+                                AsyncImage(url: URL(string: fullPhotoUrl)) { phase in
+                                    switch phase {
+                                    case .success(let image):
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(width: 44, height: 44)
+                                            .clipShape(Circle())
+                                    default:
+                                        Text(String(contact.name.prefix(2)).uppercased())
+                                            .font(.system(size: 15, weight: .bold))
+                                            .foregroundColor(.white)
+                                    }
+                                }
+                            } else {
+                                Text(String(contact.name.prefix(2)).uppercased())
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
                         }
 
                         VStack(alignment: .leading, spacing: 2) {
@@ -1575,10 +1595,30 @@ struct ContactDetailSheet: View {
                         ZStack {
                             Circle()
                                 .fill(LinearGradient(colors: [Color.jciRoyalBlue, Color(hex: "091322")], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                .frame(width: 72, height: 72)
-                            Text(String(contact.name.prefix(2)).uppercased())
-                                .font(.system(size: 26, weight: .bold))
-                                .foregroundColor(.white)
+                                .frame(width: 76, height: 76)
+
+                            if let rawPhoto = contact.photoUrl, !rawPhoto.isEmpty {
+                                let fullPhotoUrl = rawPhoto.hasPrefix("http") ? rawPhoto : "\(ApiService.shared.baseUrl)\(rawPhoto)"
+                                AsyncImage(url: URL(string: fullPhotoUrl)) { phase in
+                                    switch phase {
+                                    case .success(let image):
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(width: 76, height: 76)
+                                            .clipShape(Circle())
+                                            .overlay(Circle().stroke(Color.jciSkyBlue, lineWidth: 2))
+                                    default:
+                                        Text(String(contact.name.prefix(2)).uppercased())
+                                            .font(.system(size: 26, weight: .bold))
+                                            .foregroundColor(.white)
+                                    }
+                                }
+                            } else {
+                                Text(String(contact.name.prefix(2)).uppercased())
+                                    .font(.system(size: 26, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
                         }
 
                         Text(contact.name)

@@ -52,8 +52,19 @@ object QrCodeGenerator {
      * to input their details (which auto-saves to the Leader's LEAD360 Rolodex directory)
      * and downloads the Leader's full contact card (.vcf) into the visitor's phone.
      */
-    fun buildExchangeUrl(leaderId: String = "usr_pres_01", baseUrl: String = "https://lead.sriddha.com"): String {
-        return "$baseUrl/card/$leaderId"
+    fun buildExchangeUrl(
+        leaderId: String = "usr_pres_01",
+        eventName: String? = null,
+        baseUrl: String = "https://lead.sriddha.com"
+    ): String {
+        val base = "$baseUrl/card/$leaderId"
+        val cleanEvent = eventName?.trim()
+        return if (!cleanEvent.isNullOrEmpty()) {
+            val encoded = java.net.URLEncoder.encode(cleanEvent, "UTF-8").replace("+", "%20")
+            "$base?event=$encoded"
+        } else {
+            base
+        }
     }
 
     /**

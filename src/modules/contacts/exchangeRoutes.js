@@ -8,15 +8,28 @@ import { sendPushNotification } from '../../utils/firebasePush.js';
 const router = express.Router();
 
 /**
+ * Helper to resolve a leader's personal portrait photo (never accidentally falling back to chapter logo)
+ */
+function resolveLeaderPhoto(user, chapter) {
+  const candidates = [user.photoUrl, user.profilePhotoUrl].filter(Boolean);
+  const chapterLogo = chapter?.logoUrl || '';
+  for (const url of candidates) {
+    if (url && url !== chapterLogo && !url.toLowerCase().includes('chapter_logo')) {
+      return url;
+    }
+  }
+  return candidates[0] || '';
+}
+
+/**
  * GET /api/card/profile/:userId
  * Returns public digital card profile for web view & QR scanner
- * 100% dynamically fetched from store.json
+ * Separates personal leader photoUrl from chapterLogoUrl
  */
 router.get('/profile/:userId', (req, res) => {
   try {
     const { userId } = req.params;
     const users = db.getUsers();
-    // Match by id or match first president or active leader
     const user = (userId && db.findUserById(userId)) || users.find(u => u.role === 'PRESIDENT') || users[0];
 
     if (!user) {
@@ -26,9 +39,11 @@ router.get('/profile/:userId', (req, res) => {
       });
     }
 
-    const leaderPhoto = user.profilePhotoUrl || user.photoUrl || '';
     const chapterName = user.chapterName || 'JCI Tirupati';
-    const zone = user.zone || 'Zone XXVI';
+    const chapters = db.getChapters() || [];
+    const chapter = chapters.find(c => (c.name || '').toLowerCase() === chapterName.toLowerCase()) || chapters[0] || null;
+    const leaderPhoto = resolveLeaderPhoto(user, chapter);
+    const zone = user.zone || chapter?.zone || 'Zone XXVI';
 
     res.json({
       success: true,
@@ -41,7 +56,8 @@ router.get('/profile/:userId', (req, res) => {
         phone: user.phone || '',
         email: user.email || '',
         website: 'https://lead.sriddha.com',
-        photoUrl: leaderPhoto
+        photoUrl: leaderPhoto,
+        chapterLogoUrl: chapter?.logoUrl || ''
       }
     });
   } catch (error) {
@@ -53,64 +69,107 @@ router.get('/profile/:userId', (req, res) => {
 /**
  * POST /api/card/exchange
  * Receives visitor contact details submitted from reciprocal QR exchange portal,
- * saves directly to the Leader's Rolodex directory, and returns the Leader's vCard download.
+ * saves directly to the Leader's Rolodex directory (including custom Event Tag & visitor photo),
+ * and returns the Leader's vCard download.
  */
 router.post('/exchange', async (req, res) => {
   try {
-    const { leaderId, name, phone, email, company, designation, city, notes, photoUrl } = req.body;
+    const {
+      leaderId,
+      name,
+      phone,
+      email,
+      company,
+      designation,
+      city,
+      notes,
+      photoUrl,
+      photoBase64,
+      eventTag,
+      event
+    } = req.body;
 
     if (!name && !phone && !email) {
       return res.status(400).json({ success: false, message: 'Please provide at least your Name and Phone or Email' });
     }
 
-    // Fetch leader / president details dynamically from database
     const users = db.getUsers();
     const recipientUser = (leaderId && db.findUserById(leaderId)) || users.find(u => u.role === 'PRESIDENT') || users[0];
     const actualLeaderId = recipientUser?.id || leaderId || 'usr_pres_01';
 
-    // Save visitor contact into leader's directory
+    // Support direct photoUrl OR fallback base64 upload saved cleanly to public/uploads
+    let savedVisitorPhotoUrl = (photoUrl || '').trim();
+    if (!savedVisitorPhotoUrl && photoBase64 && typeof photoBase64 === 'string') {
+      try {
+        const match = photoBase64.match(/^data:image\/(\w+);base64,(.+)$/);
+        const rawBase64 = match ? match[2] : photoBase64;
+        const imgBuf = Buffer.from(rawBase64, 'base64');
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+        if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+        const filename = `visitor_${Date.now()}_${Math.floor(Math.random() * 10000)}.jpg`;
+        const outPath = path.join(uploadDir, filename);
+        await sharp(imgBuf)
+          .rotate()
+          .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 85 })
+          .toFile(outPath);
+        savedVisitorPhotoUrl = `/uploads/${filename}`;
+      } catch (b64Err) {
+        console.warn('[Exchange] Failed decoding fallback photoBase64:', b64Err.message);
+      }
+    }
+
+    const resolvedEventTag = (eventTag || event || '').trim() || 'QR Reciprocal Exchange';
+    const isCustomEvent = Boolean((eventTag || event || '').trim());
+
     const newContact = {
       id: `c_recip_${Date.now()}`,
       userId: actualLeaderId,
-      name: name.trim(),
+      name: (name || 'Visitor').trim(),
       company: (company || '').trim(),
       designation: (designation || '').trim(),
       phone: (phone || '').trim(),
       email: (email || '').trim(),
       website: '',
-      photoUrl: photoUrl || '',
+      photoUrl: savedVisitorPhotoUrl,
       address: city ? `${city.trim()}` : '',
-      eventTag: 'QR Reciprocal Exchange',
-      locationName: 'Digital Contact Exchange',
+      eventTag: resolvedEventTag,
+      locationName: isCustomEvent ? resolvedEventTag : 'Digital Contact Exchange',
       city: (city || '').trim(),
-      notes: notes ? `Exchange note: ${notes.trim()}` : 'Connected via JCI LEAD360 QR Contact Exchange',
+      notes: notes
+        ? `Exchange note: ${notes.trim()}`
+        : isCustomEvent
+          ? `Exchanged via Custom Event QR at ${resolvedEventTag}`
+          : 'Connected via JCI LEAD360 QR Contact Exchange',
       followUpDate: '',
       capturedAt: new Date().toISOString()
     };
 
     db.saveContact(newContact);
 
-    // Create an in-app and push notification for the President / Leader who received the contact exchange
+    // Create in-app and push notification with event attribution
     try {
+      const eventSuffix = isCustomEvent ? ` at ${resolvedEventTag}` : '';
       const notifItem = {
         id: `notif_exchange_${Date.now()}`,
         title: `📇 New Contact Exchanged: ${newContact.name}`,
-        message: `${newContact.name} (${newContact.designation || 'Visitor'} at ${newContact.company || newContact.city || 'JCI Event'}) scanned your QR and exchanged contacts.`,
+        message: `${newContact.name} (${newContact.designation || 'Visitor'} at ${newContact.company || newContact.city || resolvedEventTag}) scanned your QR${eventSuffix} and exchanged contacts.`,
         type: 'contact_exchange',
         targetUserId: actualLeaderId,
         targetRole: recipientUser?.role || 'PRESIDENT',
-        data: { contactId: newContact.id }
+        contactId: newContact.id,
+        data: { contactId: newContact.id, eventTag: resolvedEventTag }
       };
       db.saveNotification(notifItem);
 
-      // Trigger Instant Google Firebase FCM Push Notification to Leader's Device (or topic fallback)
       sendPushNotification({
         token: recipientUser?.fcmToken || undefined,
         topic: 'presidents',
-        title: `📇 New Contact Exchanged!`,
-        body: `${newContact.name} scanned your QR code and exchanged contacts.`,
+        title: isCustomEvent ? `📇 New Contact at ${resolvedEventTag}!` : `📇 New Contact Exchanged!`,
+        body: `${newContact.name} scanned your QR code${eventSuffix} and exchanged contacts.`,
         data: {
           contactId: newContact.id,
+          eventTag: resolvedEventTag,
           openScreen: 'scan_card'
         }
       });
@@ -125,10 +184,12 @@ router.post('/exchange', async (req, res) => {
       phone: '',
       email: ''
     };
+    const chapters = db.getChapters() || [];
+    const chapter = chapters.find(c => (c.name || '').toLowerCase() === (leader.chapterName || '').toLowerCase()) || chapters[0] || null;
 
-    // Build standard RFC vCard 3.0 with crisp high-res 720x720 JPEG photo
+    // Build standard RFC vCard 3.0 with leader's personal portrait photo (not LO logo)
     let photoVcardLine = '';
-    const photoPathRel = leader.profilePhotoUrl || leader.photoUrl;
+    const photoPathRel = resolveLeaderPhoto(leader, chapter);
     if (photoPathRel) {
       try {
         const cleanPath = photoPathRel.startsWith('/') ? photoPathRel.substring(1) : photoPathRel;
@@ -156,7 +217,9 @@ router.post('/exchange', async (req, res) => {
       leader.email ? `EMAIL;TYPE=PREF,INTERNET:${leader.email}` : '',
       photoVcardLine,
       'URL:https://lead.sriddha.com',
-      'NOTE:Verified JCI 2027 Leader via JCI LEAD360',
+      isCustomEvent
+        ? `NOTE:Met at ${resolvedEventTag} • Verified JCI 2027 Leader via JCI LEAD360`
+        : 'NOTE:Verified JCI 2027 Leader via JCI LEAD360',
       'END:VCARD'
     ].filter(Boolean).join('\r\n');
 
@@ -164,6 +227,7 @@ router.post('/exchange', async (req, res) => {
       success: true,
       message: 'Your details have been exchanged! You can now save the Leader to your contacts.',
       vcard: vCardData,
+      contact: newContact,
       leader: {
         name: leader.name,
         role: leader.role,
@@ -179,4 +243,3 @@ router.post('/exchange', async (req, res) => {
 });
 
 export default router;
-

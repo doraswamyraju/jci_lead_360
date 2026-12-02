@@ -1352,7 +1352,7 @@ private fun ExtractAndReviewScreen(
                                     FileOutputStream(tempFile).use { frontBitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
                                     val auth = if (token.startsWith("Bearer ")) token else "Bearer $token"
                                     val part = MultipartBody.Part.createFormData("image", tempFile.name, tempFile.asRequestBody("image/jpeg".toMediaTypeOrNull()))
-                                    val resp = ApiClient.service.uploadImage(auth, part, "avatar")
+                                    val resp = ApiClient.service.uploadImage(auth, part, "card")
                                     if (resp.isSuccessful && resp.body()?.success == true) resp.body()?.fileUrl else null
                                 }.getOrNull()
                             }
