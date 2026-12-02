@@ -10,7 +10,7 @@ import userRoutes from './modules/users/userRoutes.js';
 import templateRoutes from './modules/templates/templateRoutes.js';
 import uploadRoutes from './modules/upload/uploadRoutes.js';
 import contactRoutes from './modules/contacts/contactRoutes.js';
-import exchangeRoutes from './modules/contacts/exchangeRoutes.js';
+import exchangeRoutes, { buildLeaderVCard } from './modules/contacts/exchangeRoutes.js';
 import vendorRoutes from './modules/vendor/vendorRoutes.js';
 import memberRoutes from './modules/members/memberRoutes.js';
 import sharp from 'sharp';
@@ -60,44 +60,9 @@ app.get('/card/:userId/vcf', async (req, res) => {
     return res.status(404).send('Leader not found');
   }
 
-  // Load and embed photo as base64 in vCard (crisp high-res 720x720 JPEG for sharp phone contact display)
-  let photoVcardLine = '';
   const chapters = db.getChapters() || [];
   const chapter = chapters.find(c => (c.name || '').toLowerCase() === (user.chapterName || '').toLowerCase()) || chapters[0] || null;
-  const chapterLogo = chapter?.logoUrl || '';
-  const photoCandidates = [user.photoUrl, user.profilePhotoUrl].filter(Boolean);
-  const photoPathRel = photoCandidates.find(u => u !== chapterLogo && !u.toLowerCase().includes('chapter_logo')) || photoCandidates[0] || '';
-  if (photoPathRel) {
-    try {
-      const cleanPath = photoPathRel.startsWith('/') ? photoPathRel.substring(1) : photoPathRel;
-      const fullDiskPath = path.join(__dirname, '../public', cleanPath);
-      if (fs.existsSync(fullDiskPath)) {
-        const fileBuf = fs.readFileSync(fullDiskPath);
-        const resizedBuf = await sharp(fileBuf)
-          .resize(720, 720, { fit: 'cover', position: 'center' })
-          .jpeg({ quality: 92 })
-          .toBuffer();
-        const base64Data = resizedBuf.toString('base64');
-        photoVcardLine = `PHOTO;ENCODING=b;TYPE=JPEG:${base64Data}`;
-      }
-    } catch (e) {
-      console.error('[vCard] Error attaching photo to vCard:', e.message);
-    }
-  }
-
-  const vCardData = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    `FN:${user.name}`,
-    `ORG:Junior Chamber International (JCI);${user.chapterName || 'JCI'}`,
-    `TITLE:${user.role || 'President'}`,
-    user.phone ? `TEL;TYPE=CELL,VOICE:${user.phone}` : '',
-    user.email ? `EMAIL;TYPE=PREF,INTERNET:${user.email}` : '',
-    photoVcardLine,
-    'URL:https://lead.sriddha.com',
-    'NOTE:Verified JCI 2027 Leader via JCI LEAD360',
-    'END:VCARD'
-  ].filter(Boolean).join('\r\n');
+  const vCardData = await buildLeaderVCard(user, chapter, String(req.query.event || '').trim());
 
   res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${(user.name || 'JCI_Leader').replace(/\s+/g, '_')}_JCI.vcf"`);

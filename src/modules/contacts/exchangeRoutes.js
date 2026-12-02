@@ -2,10 +2,80 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { fileURLToPath } from 'url';
 import { db } from '../../database/db.js';
 import { sendPushNotification } from '../../utils/firebasePush.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PUBLIC_DIR = path.join(__dirname, '../../../public');
+
 const router = express.Router();
+
+/**
+ * RFC 2426 line folding (max 74 chars per line with leading space on continuations)
+ * Required by iOS Contacts.app to reliably parse embedded base64 PHOTO fields
+ */
+export function foldVCardLine(line) {
+  if (!line || line.length <= 74) return line;
+  const chunks = [];
+  for (let i = 0; i < line.length; i += 74) {
+    chunks.push(i === 0 ? line.slice(i, i + 74) : ' ' + line.slice(i, i + 74));
+  }
+  return chunks.join('\r\n');
+}
+
+/**
+ * Builds an iOS & Android compatible RFC 2426 vCard 3.0 with mandatory N:, FN:, and folded JPEG PHOTO
+ */
+export async function buildLeaderVCard(leader, chapter, customEventTag = '') {
+  const fullName = (leader.name || 'JCI Leader').trim();
+  const parts = fullName.split(/\s+/).filter(Boolean);
+  const lastName = parts.length > 1 ? parts[parts.length - 1] : '';
+  const firstName = parts.length > 1 ? parts.slice(0, -1).join(' ') : fullName;
+
+  let photoVcardLine = '';
+  const photoPathRel = resolveLeaderPhoto(leader, chapter);
+  if (photoPathRel) {
+    try {
+      const cleanPath = photoPathRel.startsWith('/') ? photoPathRel.substring(1) : photoPathRel;
+      const fullDiskPath = path.join(PUBLIC_DIR, cleanPath);
+      if (fs.existsSync(fullDiskPath)) {
+        const fileBuf = fs.readFileSync(fullDiskPath);
+        const resizedBuf = await sharp(fileBuf)
+          .rotate()
+          .resize(400, 400, { fit: 'cover', position: 'center' })
+          .jpeg({ quality: 85 })
+          .toBuffer();
+        photoVcardLine = foldVCardLine(`PHOTO;ENCODING=b;TYPE=JPEG:${resizedBuf.toString('base64')}`);
+      } else {
+        console.warn('[vCard] Photo file not found on disk:', fullDiskPath);
+      }
+    } catch (e) {
+      console.error('[vCard] Error encoding photo into vCard:', e.message);
+    }
+  }
+
+  const orgName = leader.chapterName || chapter?.name || 'JCI Tirupati';
+  const noteText = customEventTag
+    ? `Met at ${customEventTag} • Verified JCI 2027 Leader via JCI LEAD360`
+    : 'Verified JCI 2027 Leader via JCI LEAD360';
+
+  return [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:${lastName};${firstName};;;`,
+    `FN:${fullName}`,
+    `ORG:Junior Chamber International (JCI);${orgName}`,
+    `TITLE:${leader.role || 'President'}`,
+    leader.phone ? `TEL;TYPE=CELL,VOICE:${leader.phone}` : '',
+    leader.email ? `EMAIL;TYPE=PREF,INTERNET:${leader.email}` : '',
+    photoVcardLine,
+    'URL:https://lead.sriddha.com',
+    `NOTE:${noteText}`,
+    'END:VCARD'
+  ].filter(Boolean).join('\r\n');
+}
 
 /**
  * Helper to resolve a leader's personal portrait photo (never accidentally falling back to chapter logo)
@@ -187,41 +257,8 @@ router.post('/exchange', async (req, res) => {
     const chapters = db.getChapters() || [];
     const chapter = chapters.find(c => (c.name || '').toLowerCase() === (leader.chapterName || '').toLowerCase()) || chapters[0] || null;
 
-    // Build standard RFC vCard 3.0 with leader's personal portrait photo (not LO logo)
-    let photoVcardLine = '';
-    const photoPathRel = resolveLeaderPhoto(leader, chapter);
-    if (photoPathRel) {
-      try {
-        const cleanPath = photoPathRel.startsWith('/') ? photoPathRel.substring(1) : photoPathRel;
-        const fullDiskPath = path.join(process.cwd(), 'public', cleanPath);
-        if (fs.existsSync(fullDiskPath)) {
-          const fileBuf = fs.readFileSync(fullDiskPath);
-          const resizedBuf = await sharp(fileBuf)
-            .resize(720, 720, { fit: 'cover', position: 'center' })
-            .jpeg({ quality: 92 })
-            .toBuffer();
-          photoVcardLine = `PHOTO;ENCODING=b;TYPE=JPEG:${resizedBuf.toString('base64')}`;
-        }
-      } catch (e) {
-        console.error('[Exchange] Error encoding photo into vCard:', e.message);
-      }
-    }
-
-    const vCardData = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      `FN:${leader.name}`,
-      `ORG:Junior Chamber International (JCI);${leader.chapterName || 'JCI Tirupati'}`,
-      `TITLE:${leader.role || 'President'}`,
-      leader.phone ? `TEL;TYPE=CELL,VOICE:${leader.phone}` : '',
-      leader.email ? `EMAIL;TYPE=PREF,INTERNET:${leader.email}` : '',
-      photoVcardLine,
-      'URL:https://lead.sriddha.com',
-      isCustomEvent
-        ? `NOTE:Met at ${resolvedEventTag} • Verified JCI 2027 Leader via JCI LEAD360`
-        : 'NOTE:Verified JCI 2027 Leader via JCI LEAD360',
-      'END:VCARD'
-    ].filter(Boolean).join('\r\n');
+    // Build iOS & Android compatible RFC 2426 vCard 3.0 (with N:, FN:, and folded 400x400 JPEG PHOTO)
+    const vCardData = await buildLeaderVCard(leader, chapter, isCustomEvent ? resolvedEventTag : '');
 
     res.json({
       success: true,
