@@ -1,25 +1,30 @@
 package com.jci2027.lead360.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jci2027.lead360.theme.JciColors
 
 data class CalendarEventItem(
     val day: Int,
@@ -31,10 +36,16 @@ data class CalendarEventItem(
     val description: String
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Interactive Chapter & National Calendar — 100% Parity with iOS InteractiveCalendarView.swift
+ * - Dedicated white header bar with circular Back button
+ * - Fixed January 2027 calendar alignment: Monday-first headers (M..S) + 4 leading empty cells so Jan 1 = Friday & Jan 15 = Friday
+ * - Gradient month banner, animated selection cells with stroke rings & amber dots
+ */
 @Composable
 fun InteractiveCalendarScreen(
-    onNavigateToFlyer: (title: String, date: String) -> Unit
+    onNavigateToFlyer: (title: String, date: String) -> Unit,
+    onBack: () -> Unit = {}
 ) {
     val currentMonthName = "January 2027"
     var selectedDay by remember { mutableStateOf(15) }
@@ -82,211 +93,236 @@ fun InteractiveCalendarScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(Color(0xFFF6F8FC))
     ) {
-
-        // Month Banner Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF091322)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
+        // White Header Bar matching iOS InteractiveCalendarView
+        Surface(color = Color.White, shadowElevation = 2.dp) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column {
-                    Text("📅 Interactive Year Calendar", color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(currentMonthName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                }
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0x330097D8)
+                    shape = CircleShape,
+                    color = Color(0xFFF1F5F9),
+                    modifier = Modifier.size(38.dp).clickable { onBack() }
                 ) {
-                    Text("JCI 2027", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF0F172A), modifier = Modifier.size(20.dp))
+                    }
+                }
+                Column {
+                    Text("Chapter & National Calendar", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                    Text("Official JCI 2027 Milestones & 100% Efficiency", fontSize = 11.sp, color = Color(0xFF64748B))
                 }
             }
         }
 
-        // Monthly Interactive Grid (1 to 31)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                // Day of Week Headers
-                val weekDays = listOf("S", "M", "T", "W", "T", "F", "S")
+            // Gradient Month Banner Card (#091322 -> #132742)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Brush.horizontalGradient(listOf(Color(0xFF091322), Color(0xFF132742))))
+                        .padding(18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    weekDays.forEach { d ->
-                        Text(
-                            text = d,
-                            color = Color(0xFF94A3B8),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center
-                        )
+                    Column {
+                        Text("📅 Interactive Year Calendar", color = Color(0xFF94A3B8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(currentMonthName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Surface(shape = RoundedCornerShape(8.dp), color = Color(0x330097D8)) {
+                        Text("JCI 2027", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(10.dp))
+            // Monthly Interactive Grid (Monday-first with 4 leading empty cells so Jan 1, 2027 = Friday!)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    val weekDays = listOf("M", "T", "W", "T", "F", "S", "S")
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        weekDays.forEach { d ->
+                            Text(
+                                text = d,
+                                color = Color(0xFF64748B),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
 
-                // Days Grid (31 Days)
-                val daysList = (1..31).toList()
-                // Let's render in chunks of 7 for clean rows
-                daysList.chunked(7).forEach { week ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        week.forEach { dayNumber ->
-                            val isSelected = (dayNumber == selectedDay)
-                            val hasEvent = monthEvents.containsKey(dayNumber)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = Color(0xFFF1F5F9))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .aspectRatio(1f)
-                                    .clip(CircleShape)
-                                    .background(
-                                        when {
-                                            isSelected -> Color(0xFF0097D8)
+                    // 4 leading nulls (Mon-Thu) + days 1..31 -> Jan 1 = Fri, Jan 15 = Fri, Jan 26 = Tue, Jan 31 = Sun
+                    val calendarCells: List<Int?> = List(4) { null } + (1..31).toList()
+                    calendarCells.chunked(7).forEach { week ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            week.forEach { dayNumber ->
+                                if (dayNumber == null) {
+                                    Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                                } else {
+                                    val isSelected = dayNumber == selectedDay
+                                    val hasEvent = monthEvents.containsKey(dayNumber)
+                                    val bgColor by animateColorAsState(
+                                        targetValue = when {
+                                            isSelected -> JciColors.RoyalBlue
                                             hasEvent -> Color(0xFFE0F2FE)
                                             else -> Color.Transparent
-                                        }
+                                        },
+                                        animationSpec = spring(),
+                                        label = "day_bg"
                                     )
-                                    .clickable { selectedDay = dayNumber },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = "$dayNumber",
-                                        fontSize = 13.sp,
-                                        fontWeight = if (isSelected || hasEvent) FontWeight.ExtraBold else FontWeight.Medium,
-                                        color = when {
-                                            isSelected -> Color.White
-                                            hasEvent -> Color(0xFF0284C7)
-                                            else -> Color(0xFF1E293B)
+                                    val strokeColor = when {
+                                        isSelected -> JciColors.SkyBlue
+                                        hasEvent -> Color(0xFFBAE6FD)
+                                        else -> Color.Transparent
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(1f)
+                                            .padding(2.dp)
+                                            .clip(CircleShape)
+                                            .background(bgColor)
+                                            .border(1.5.dp, strokeColor, CircleShape)
+                                            .clickable { selectedDay = dayNumber },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = "$dayNumber",
+                                                fontSize = 13.sp,
+                                                fontWeight = if (isSelected || hasEvent) FontWeight.ExtraBold else FontWeight.Medium,
+                                                color = when {
+                                                    isSelected -> Color.White
+                                                    hasEvent -> Color(0xFF0284C7)
+                                                    else -> Color(0xFF1E293B)
+                                                }
+                                            )
+                                            if (hasEvent && !isSelected) {
+                                                Box(modifier = Modifier.size(4.5.dp).background(Color(0xFFF59E0B), CircleShape))
+                                            }
                                         }
-                                    )
-                                    if (hasEvent && !isSelected) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(4.dp)
-                                                .background(Color(0xFFF37023), CircleShape)
-                                        )
                                     }
                                 }
                             }
-                        }
-                        // Pad last week if under 7
-                        val remaining = 7 - week.size
-                        repeat(remaining) {
-                            Spacer(modifier = Modifier.weight(1f))
+                            repeat(7 - week.size) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Details for Selected Date
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = "PROGRAMS FOR DAY $selectedDay",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF475569)
-            )
+            // Details for Selected Date
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Day $selectedDay Milestone & Details",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A)
+                )
 
-            if (selectedDayEvents.isEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("🍃 No scheduled mandatory events", color = Color(0xFF64748B), fontSize = 13.sp)
-                        Text("Tap day 15, 26, or 31 to inspect official calendar milestones", color = Color(0xFF94A3B8), fontSize = 11.sp)
-                    }
-                }
-            } else {
-                selectedDayEvents.forEach { event ->
+                if (selectedDayEvents.isEmpty()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = Color(0xFFFEF3C7)
-                                ) {
-                                    Text(event.category, color = Color(0xFF92400E), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
-                                }
-                                Text("Day $selectedDay", color = Color(0xFF64748B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text("🍃", fontSize = 24.sp)
+                            Column {
+                                Text("No scheduled mandatory events for Day $selectedDay", color = Color(0xFF475569), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Tap Day 15, 26, or 31 to inspect official milestones", color = Color(0xFF94A3B8), fontSize = 11.sp)
                             }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(event.title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
-                            Text(event.fullDate, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0284C7))
-                            
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(event.description, fontSize = 12.sp, color = Color(0xFF475569))
-
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // 1-Tap Action: Open Pre-filled Flyer or Invitation
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                if (event.hasFlyer) {
-                                    Button(
-                                        onClick = {
-                                            onNavigateToFlyer(event.title, event.fullDate)
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text("⚡ Open 1-Tap Flyer", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    }
+                } else {
+                    selectedDayEvents.forEach { event ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFFFEF3C7)) {
+                                        Text(event.category, color = Color(0xFF92400E), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                                     }
+                                    Text("Day $selectedDay", color = Color(0xFF64748B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
-                                if (event.hasInvitation) {
-                                    Button(
-                                        onClick = {
-                                            onNavigateToFlyer("Official Invitation: ${event.title}", event.fullDate)
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text("💌 Invitation", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(event.title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                                Text(event.fullDate, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0284C7))
+
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(event.description, fontSize = 12.sp, color = Color(0xFF475569))
+
+                                if (event.hasFlyer || event.hasInvitation) {
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    HorizontalDivider(color = Color(0xFFF1F5F9))
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        if (event.hasFlyer) {
+                                            Button(
+                                                onClick = { onNavigateToFlyer(event.title, event.fullDate) },
+                                                colors = ButtonDefaults.buttonColors(containerColor = JciColors.RoyalBlue),
+                                                shape = RoundedCornerShape(10.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text("⚡ Open 1-Tap Flyer", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            }
+                                        }
+                                        if (event.hasInvitation) {
+                                            Button(
+                                                onClick = { onNavigateToFlyer("Official Invitation: ${event.title}", event.fullDate) },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                                shape = RoundedCornerShape(10.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text("💌 Invitation", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -295,7 +331,5 @@ fun InteractiveCalendarScreen(
                 }
             }
         }
-
     }
 }
-

@@ -233,7 +233,7 @@ fun VendorAppContainer(
                         VendorTab.MORE -> {
                             VendorBusinessProfileScreen(
                                 onBack = { selectedTab = VendorTab.HOME },
-                                onEditProfileClick = onExitVendorMode,
+                                onEditProfileClick = { currentSubScreen = VendorSubScreen.BUSINESS_PROFILE },
                                 onItemClick = { itemId ->
                                     when (itemId) {
                                         "product_catalog" -> selectedTab = VendorTab.CATALOG

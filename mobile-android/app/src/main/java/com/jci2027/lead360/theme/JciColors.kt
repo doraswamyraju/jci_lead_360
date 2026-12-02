@@ -19,6 +19,12 @@ object JciColors {
     val SkyBlue = Color(0xFF0097D8)        // Shield outer left ribbon
     val ShieldTeal = Color(0xFF36BBA6)     // Shield outer right ribbon
     val ShieldTealLight = Color(0xFFE6F8F5)
+    val TealLight = Color(0xFFE6F8F5)
+
+    // Official JCI Brand Guidelines 2026 (v1.2) Palette
+    val BrandBlue2026 = Color(0xFF0097D7)  // PMS 2925 C
+    val BrandBlack2026 = Color(0xFF130F2D) // PMS 5395 C
+    val BrandTeal2026 = Color(0xFF57BCBC)  // PMS 3255 C
 
     // Accents & Gradients
     val GradientStart = Color(0xFF0F182E)
@@ -32,6 +38,10 @@ object JciColors {
 
     val OfficialShieldGradient = Brush.horizontalGradient(
         listOf(SkyBlue, ShieldTeal)
+    )
+
+    val ButtonGradient = Brush.horizontalGradient(
+        listOf(RoyalBlue, SkyBlue)
     )
 
     val HeroExecutiveGradient = Brush.linearGradient(

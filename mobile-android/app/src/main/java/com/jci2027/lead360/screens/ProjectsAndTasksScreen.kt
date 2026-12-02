@@ -1,6 +1,7 @@
 package com.jci2027.lead360.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jci2027.lead360.theme.JciColors
 
 data class ProjectItem(
     val id: String,
@@ -52,16 +56,23 @@ fun ProjectsAndTasksScreen(
 ) {
     val context = LocalContext.current
     var selectedTab by remember { mutableStateOf(0) } // 0: Projects, 1: Tasks
+    var selectedCategory by remember { mutableStateOf("All") }
+    val jciAreas = listOf("All", "Community", "Business", "Individual", "International")
     var showCreateProjectDialog by remember { mutableStateOf(false) }
     var showCreateTaskDialog by remember { mutableStateOf(false) }
 
     val projects = remember {
         mutableStateListOf(
-            ProjectItem("p1", "JCI Youth Leadership Conclave 2027", "Training & Empowerment", "24 Jan 2027", "SV University Auditorium", "JC Rahul Reddy", 0.75f, "In Progress", 8, "₹45,000"),
-            ProjectItem("p2", "Mega Health & Blood Donation Camp", "Community Impact", "08 Feb 2027", "Red Cross Bhavan", "JC Priya Sharma", 0.40f, "Planning", 5, "₹20,000"),
-            ProjectItem("p3", "Business Networking & B2B Expo", "Business & Commerce", "22 Feb 2027", "Hotel Bliss Royal Hall", "JC Vikram Verma", 0.20f, "Planning", 6, "₹75,000"),
-            ProjectItem("p4", "Save Water Green Tree Drive", "Eco & Environment", "12 Mar 2027", "Tirupati City Circle", "JC Sneha Patel", 0.90f, "Near Finish", 4, "₹15,000")
+            ProjectItem("p1", "Installation Ceremony 2027", "Individual", "24 Jan 2027", "SV University Auditorium", "JC Rahul Reddy", 0.85f, "In Progress", 8, "₹45,000"),
+            ProjectItem("p2", "Youth Leadership Conclave", "Community", "08 Feb 2027", "Red Cross Bhavan", "JC Priya Sharma", 0.40f, "In Progress", 5, "₹20,000"),
+            ProjectItem("p3", "B2B Chapter Networking Expo", "Business", "22 Feb 2027", "Hotel Bliss Royal Hall", "JC Vikram Verma", 0.65f, "In Progress", 6, "₹75,000"),
+            ProjectItem("p4", "Global Sister Chapter Summit", "International", "12 Mar 2027", "Tirupati City Circle", "JC Sneha Patel", 0.15f, "Planning", 4, "₹15,000")
         )
+    }
+
+    val filteredProjects = remember(projects.toList(), selectedCategory) {
+        if (selectedCategory == "All") projects.toList()
+        else projects.filter { it.category.contains(selectedCategory, ignoreCase = true) }
     }
 
     val tasks = remember {
@@ -80,13 +91,13 @@ fun ProjectsAndTasksScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Projects & Event Workspace", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color(0xFF0F172A))
+                        Text("Projects & Chapter KPIs", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF0F172A))
                         Text(chapterName, fontSize = 11.sp, color = Color(0xFF64748B))
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", fontSize = 22.sp, color = Color(0xFF0F172A))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF0F172A))
                     }
                 },
                 actions = {
@@ -125,12 +136,36 @@ fun ProjectsAndTasksScreen(
             }
 
             if (selectedTab == 0) {
+                // Horizontal JCI 4 Areas of Opportunity Category Filter Pills (matches iOS ProjectsAndTasksView)
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(jciAreas) { area ->
+                        val isSel = selectedCategory == area
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (isSel) JciColors.RoyalBlue else Color.White,
+                            border = BorderStroke(1.dp, if (isSel) JciColors.RoyalBlue else Color(0xFFE2E8F0)),
+                            modifier = Modifier.clickable { selectedCategory = area }
+                        ) {
+                            Text(
+                                area,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSel) Color.White else Color(0xFF475569),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+
                 // PROJECTS LIST
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(16.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    items(projects) { project ->
+                    items(filteredProjects) { project ->
                         Card(
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -190,19 +225,28 @@ fun ProjectsAndTasksScreen(
                                 }
 
                                 Spacer(Modifier.height(12.dp))
-                                LinearProgressIndicator(
-                                    progress = project.progress,
-                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                                    color = Color(0xFF0097D8),
-                                    trackColor = Color(0xFFF1F5F9)
-                                )
-                                Spacer(Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("${(project.progress * 100).toInt()}% Completed", fontSize = 11.sp, color = Color(0xFF64748B))
-                                    Text("${project.tasksCount} Tasks", fontSize = 11.sp, color = Color(0xFF0097D8), fontWeight = FontWeight.Bold)
+                                    Text("Execution Progress", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+                                    Text("${(project.progress * 100).toInt()}% • ${project.tasksCount} Tasks", fontSize = 11.sp, color = JciColors.RoyalBlue, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(Color(0xFFF1F5F9))
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(project.progress.coerceIn(0f, 1f))
+                                            .fillMaxHeight()
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(JciColors.ButtonGradient)
+                                    )
                                 }
                             }
                         }

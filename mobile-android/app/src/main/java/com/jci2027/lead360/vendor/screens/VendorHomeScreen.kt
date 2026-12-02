@@ -287,7 +287,7 @@ fun VendorHomeScreen(
                 KpiSquareTile(
                     modifier = Modifier.weight(1f),
                     emoji = "₹",
-                    count = kpi.monthlyEarnings.replace(",500", "L").replace("₹", "₹"),
+                    count = kpi.monthlyEarnings.replace(",48,500", ".48L"),
                     label = "This Month",
                     accentBg = Color(0xFFFCE7F3),
                     onClick = { onNavigateTab("earnings") }

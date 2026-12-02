@@ -1,6 +1,13 @@
 package com.jci2027.lead360.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,7 +59,11 @@ fun ChapterWebsiteBuilderScreen(
     var enableWhatsAppApi by remember { mutableStateOf(true) }
     var enableMemberPortal by remember { mutableStateOf(true) }
     var whatsappNumber by remember { mutableStateOf("+91 98765 43210") }
+    var bannerHeadline by remember { mutableStateOf("Empowering Young Active Citizens in $chapterName") }
+    var presidentWelcomeNote by remember { mutableStateOf("Welcome to the official digital portal of $chapterName — led by JC $presidentName for 2027.") }
+    var copiedPortalUrl by remember { mutableStateOf(false) }
     var isPublished by remember { mutableStateOf(false) }
+    val portalUrl = "https://lead.sriddha.com/lo/${domainSlug.ifBlank { "tirupati" }}"
 
     Column(
         modifier = Modifier
@@ -62,6 +73,27 @@ fun ChapterWebsiteBuilderScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Header with wired Back Button matching iOS ChapterWebsiteBuilderView
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.White,
+                shadowElevation = 2.dp,
+                modifier = Modifier.size(38.dp).clickable { onBackToHome() }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF0F172A), modifier = Modifier.size(20.dp))
+                }
+            }
+            Column {
+                Text("LO Website Portal", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                Text(chapterName, fontSize = 11.sp, color = Color(0xFF64748B))
+            }
+        }
         // Hero Header
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -118,24 +150,56 @@ fun ChapterWebsiteBuilderScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Active Live Domain Pill
+                // Active Live Domain Pill with Copy button (matches iOS lead.sriddha.com/lo/<slug>)
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color(0xFF1E293B),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("🔗", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "https://$domainSlug.jci2027.org",
-                            color = Color(0xFFBAE6FD),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Text("🔗", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = portalUrl,
+                                color = Color(0xFFBAE6FD),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (copiedPortalUrl) Color(0xFF10B981) else Color(0xFF0097D8),
+                            modifier = Modifier.clickable {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("LO Portal URL", portalUrl))
+                                copiedPortalUrl = true
+                                Toast.makeText(context, "Copied $portalUrl", Toast.LENGTH_SHORT).show()
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    if (copiedPortalUrl) Icons.Default.Check else Icons.Default.ContentCopy,
+                                    contentDescription = "Copy",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Text(
+                                    if (copiedPortalUrl) "Copied!" else "Copy",
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -290,11 +354,34 @@ fun ChapterWebsiteBuilderScreen(
 
                 OutlinedTextField(
                     value = domainSlug,
-                    onValueChange = { domainSlug = it.trim().lowercase() },
-                    label = { Text("Subdomain name") },
-                    prefix = { Text("https://", color = Color(0xFF64748B)) },
-                    suffix = { Text(".jci2027.org", color = Color(0xFF0097D8), fontWeight = FontWeight.Bold) },
+                    onValueChange = {
+                        domainSlug = it.trim().lowercase()
+                        copiedPortalUrl = false
+                    },
+                    label = { Text("Chapter Portal Slug") },
+                    prefix = { Text("https://lead.sriddha.com/lo/", color = Color(0xFF64748B), fontSize = 12.sp) },
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = bannerHeadline,
+                    onValueChange = { bannerHeadline = it },
+                    label = { Text("Banner Headline") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedTextField(
+                    value = presidentWelcomeNote,
+                    onValueChange = { presidentWelcomeNote = it },
+                    label = { Text("President's Welcome Note") },
+                    minLines = 2,
+                    maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -304,7 +391,7 @@ fun ChapterWebsiteBuilderScreen(
         Button(
             onClick = {
                 isPublished = true
-                Toast.makeText(context, "🎉 Website updated & live at https://$domainSlug.jci2027.org", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "🎉 Website updated & live at $portalUrl", Toast.LENGTH_LONG).show()
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
             shape = RoundedCornerShape(12.dp),

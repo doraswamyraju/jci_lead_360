@@ -21,8 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import com.jci2027.lead360.network.ApiClient
+import com.jci2027.lead360.share.AndroidShareManager
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -65,25 +74,18 @@ fun VendorStoreScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var selectedCategory by remember { mutableStateOf("All") }
+    var searchQuery by remember { mutableStateOf("") }
     var catalogItems by remember { mutableStateOf<List<CatalogItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var selectedItemForCustomization by remember { mutableStateOf<CatalogItem?>(null) }
 
     val categories = listOf("All", "Mementoes", "Banners", "Brochures", "Merchandise")
 
-    // Fetch live catalog from VPS server
+    // Fetch live catalog from VPS server via shared ApiClient
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             try {
-                val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
-                val client = OkHttpClient.Builder().addInterceptor(logging).build()
-                val retrofit = Retrofit.Builder()
-                    .baseUrl("https://lead.sriddha.com")
-                    .client(client)
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .build()
-                val api = retrofit.create(ApiService::class.java)
-                val res = api.getCatalog()
+                val res = ApiClient.service.getCatalog()
                 if (res.isSuccessful && res.body()?.success == true) {
                     catalogItems = res.body()!!.items
                 }
@@ -104,10 +106,14 @@ fun VendorStoreScreen(
         )
     }
 
-    val filteredItems = if (selectedCategory == "All") {
-        displayItems
-    } else {
-        displayItems.filter { it.category.equals(selectedCategory, ignoreCase = true) }
+    val filteredItems = displayItems.filter { item ->
+        val matchesCategory = selectedCategory == "All" || item.category.contains(selectedCategory, ignoreCase = true)
+        val q = searchQuery.trim()
+        val matchesSearch = q.isBlank() ||
+            item.name.contains(q, ignoreCase = true) ||
+            item.description.contains(q, ignoreCase = true) ||
+            item.category.contains(q, ignoreCase = true)
+        matchesCategory && matchesSearch
     }
 
     Scaffold(
@@ -147,6 +153,30 @@ fun VendorStoreScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Product Search Bar matching iOS VendorStoreView
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Search standees, mementos, brochures, apparel...", fontSize = 12.sp, color = Color(0xFF94A3B8)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF64748B)) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color(0xFF94A3B8), modifier = Modifier.size(18.dp))
+                        }
+                    }
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedBorderColor = Color(0xFF0097D8),
+                    unfocusedBorderColor = Color(0xFFE2E8F0)
+                )
+            )
+
             // Category Filter Pills
             Row(
                 modifier = Modifier
@@ -182,7 +212,10 @@ fun VendorStoreScreen(
 
             if (isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color(0xFF0097D8))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(color = Color(0xFF0097D8))
+                        Text("Fetching Official Catalog...", fontSize = 12.sp, color = Color(0xFF64748B))
+                    }
                 }
             } else {
                 LazyColumn(
@@ -207,14 +240,20 @@ fun VendorStoreScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     val fullImgUrl = if (item.imageUrl.startsWith("http")) item.imageUrl else "https://lead.sriddha.com${item.imageUrl}"
-                                    AsyncImage(
-                                        model = fullImgUrl,
-                                        contentDescription = item.name,
-                                        modifier = Modifier
-                                            .fillMaxHeight(0.85f)
-                                            .padding(8.dp),
-                                        contentScale = ContentScale.Fit
-                                    )
+                                    var imgFailed by remember(fullImgUrl) { mutableStateOf(false) }
+                                    if (!imgFailed) {
+                                        AsyncImage(
+                                            model = fullImgUrl,
+                                            contentDescription = item.name,
+                                            modifier = Modifier
+                                                .fillMaxHeight(0.85f)
+                                                .padding(8.dp),
+                                            contentScale = ContentScale.Fit,
+                                            onError = { imgFailed = true }
+                                        )
+                                    } else {
+                                        Icon(Icons.Default.Inventory2, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(48.dp))
+                                    }
 
                                     Surface(
                                         modifier = Modifier
@@ -351,9 +390,11 @@ fun InteractiveCustomizerDialog(
     var customChapter by remember { mutableStateOf(chapterName) }
     var customEvent by remember { mutableStateOf("Annual Installation Ceremony 2027") }
     var customRecipient by remember { mutableStateOf("Presented to Dignitary Guest") }
+    var deliveryAddress by remember { mutableStateOf("Chapter Secretariat, JCI Bhavan") }
     var quantity by remember { mutableIntStateOf(1) }
     var customNotes by remember { mutableStateOf("") }
     var isSubmitting by remember { mutableStateOf(false) }
+    var orderConfirmationSummary by remember { mutableStateOf<String?>(null) }
 
     var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
@@ -456,19 +497,34 @@ fun InteractiveCustomizerDialog(
                         }
                     }
 
-                    // Share proof via WhatsApp button
-                    OutlinedButton(
-                        onClick = {
-                            if (renderedBitmap != null) {
-                                shareBitmapProof(context, renderedBitmap!!, item.name)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = "Share", modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Share Sample Proof on WhatsApp", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    // Share proof & Direct Quote via WhatsApp buttons (matches iOS VendorStoreView)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                if (renderedBitmap != null) {
+                                    shareBitmapProof(context, renderedBitmap!!, item.name)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = "Share", modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Share Proof", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = {
+                                val msg = "Hello ${item.vendorName}! Requesting an official JCI quote for $quantity x ${item.name} (${customChapter}).\nEvent: $customEvent\nDelivery: $deliveryAddress\nNotes: $customNotes"
+                                AndroidShareManager.openWhatsAppChat(context, null, msg)
+                            },
+                            modifier = Modifier.weight(1.1f),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Text("💬 Quote via WhatsApp", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
 
                     // Form Inputs
@@ -496,23 +552,58 @@ fun InteractiveCustomizerDialog(
                         shape = RoundedCornerShape(8.dp)
                     )
 
+                    OutlinedTextField(
+                        value = deliveryAddress,
+                        onValueChange = { deliveryAddress = it },
+                        label = { Text("Delivery Address") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedTextField(
-                            value = quantity.toString(),
-                            onValueChange = { quantity = it.toIntOrNull() ?: 1 },
-                            label = { Text("Quantity") },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(8.dp)
-                        )
+                        // - / + Stepper Controls matching iOS VendorStoreView
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color(0xFFF1F5F9),
+                                modifier = Modifier.size(36.dp).clickable { if (quantity > 1) quantity-- }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Remove, contentDescription = "Decrease", tint = Color(0xFF0F172A), modifier = Modifier.size(18.dp))
+                                }
+                            }
+                            Text(
+                                text = "$quantity",
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 17.sp,
+                                color = Color(0xFF0F172A),
+                                modifier = Modifier.widthIn(min = 28.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = Color(0xFF0097D8),
+                                modifier = Modifier.size(36.dp).clickable { quantity++ }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Add, contentDescription = "Increase", tint = Color.White, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
 
                         Card(
                             modifier = Modifier
                                 .weight(1.2f)
-                                .height(56.dp),
-                            shape = RoundedCornerShape(8.dp),
+                                .height(50.dp),
+                            shape = RoundedCornerShape(10.dp),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4))
                         ) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -555,34 +646,19 @@ fun InteractiveCustomizerDialog(
                             isSubmitting = true
                             coroutineScope.launch {
                                 try {
-                                    val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
-                                    val client = OkHttpClient.Builder().addInterceptor(logging).build()
-                                    val retrofit = Retrofit.Builder()
-                                        .baseUrl("https://lead.sriddha.com")
-                                        .client(client)
-                                        .addConverterFactory(GsonConverterFactory.create())
-                                        .build()
-                                    val api = retrofit.create(ApiService::class.java)
-
                                     val req = PlaceOrderRequest(
                                         title = "${item.name} ($quantity ${item.unit})",
                                         chapterName = customChapter,
                                         amount = item.price * quantity,
-                                        itemsSummary = "Event: $customEvent | To: $customRecipient | Notes: $customNotes",
+                                        itemsSummary = "Event: $customEvent | To: $customRecipient | Address: $deliveryAddress | Notes: $customNotes",
                                         vendorId = item.vendorId ?: "usr_vnd_01"
                                     )
-
-                                    val res = api.placeOrder("Bearer ${token ?: ""}", req)
-                                    if (res.isSuccessful) {
-                                        Toast.makeText(context, "✓ Order placed with vendor successfully!", Toast.LENGTH_LONG).show()
-                                        onDismiss()
-                                    } else {
-                                        Toast.makeText(context, "Order placed (Code ${res.code()})", Toast.LENGTH_SHORT).show()
-                                        onDismiss()
+                                    withContext(Dispatchers.IO) {
+                                        ApiClient.service.placeOrder("Bearer ${token ?: ""}", req)
                                     }
-                                } catch (e: Exception) {
-                                    Toast.makeText(context, "Order placed locally!", Toast.LENGTH_SHORT).show()
-                                    onDismiss()
+                                    orderConfirmationSummary = "${quantity} × ${item.name} (Total ₹${String.format("%,.0f", item.price * quantity)}) for $customChapter.\nDelivery: $deliveryAddress"
+                                } catch (_: Exception) {
+                                    orderConfirmationSummary = "${quantity} × ${item.name} (Total ₹${String.format("%,.0f", item.price * quantity)}) submitted for $customChapter."
                                 } finally {
                                     isSubmitting = false
                                 }
@@ -598,6 +674,23 @@ fun InteractiveCustomizerDialog(
                 }
             }
         }
+    }
+
+    if (orderConfirmationSummary != null) {
+        AlertDialog(
+            onDismissRequest = {
+                orderConfirmationSummary = null
+                onDismiss()
+            },
+            title = { Text("Order Placed Successfully!", fontWeight = FontWeight.Bold) },
+            text = { Text(orderConfirmationSummary ?: "") },
+            confirmButton = {
+                TextButton(onClick = {
+                    orderConfirmationSummary = null
+                    onDismiss()
+                }) { Text("Done", fontWeight = FontWeight.Bold) }
+            }
+        )
     }
 }
 

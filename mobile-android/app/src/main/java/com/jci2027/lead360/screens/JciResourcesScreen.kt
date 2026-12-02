@@ -1,19 +1,21 @@
 package com.jci2027.lead360.screens
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jci2027.lead360.engine.JciLogoGenerator
 import com.jci2027.lead360.share.AndroidShareManager
-import kotlinx.coroutines.launch
+import com.jci2027.lead360.theme.JciColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,20 +40,22 @@ fun JciResourcesScreen(
     onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    var selectedCategory by remember { mutableStateOf(0) } // 0: Logo Generator, 1: Letterhead, 2: Visiting Card, 3: Certificate
+    var selectedCategory by remember { mutableStateOf(0) }
 
+    // 5 Official Tabs matching iOS JciResourcesView.swift
     val categories = listOf(
-        ResourceCategory("logo", "🎨 Official Logo", "Active Tool"),
-        ResourceCategory("letterhead", "📄 Letterhead", "Coming Soon"),
-        ResourceCategory("visiting_card", "🪪 Visiting Card", "Coming Soon"),
-        ResourceCategory("certificate", "🏆 Certificate", "Coming Soon")
+        ResourceCategory("logo", "🎨 Official Logo 2026", "Active"),
+        ResourceCategory("letterhead", "📄 Letterhead", "Soon"),
+        ResourceCategory("visiting_card", "🪪 Visiting Card", "Soon"),
+        ResourceCategory("certificate", "🏆 Certificate", "Soon"),
+        ResourceCategory("governance", "📚 Governance", "Active")
     )
 
-    // Logo Generator Engine & State
     val logoGenerator = remember { JciLogoGenerator(context) }
     var line1 by remember { mutableStateOf(chapterName.removePrefix("JCI ").trim().ifBlank { "Tirupati" }) }
     var line2 by remember { mutableStateOf("") }
+    var isSecondaryLogo by remember { mutableStateOf(false) }
+    var isTransparentBg by remember { mutableStateOf(false) }
     val logoCases = remember { JciLogoGenerator.CaseStyle.values() }
 
     Scaffold(
@@ -58,13 +63,27 @@ fun JciResourcesScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("JCI Resources & Identity Hub", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color(0xFF0F172A))
-                        Text("Corporate Brand Assets, Generators & Kits", fontSize = 11.sp, color = Color(0xFF64748B))
+                        Text(
+                            "JCI Resources & Identity Hub",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = Color(0xFF0F172A)
+                        )
+                        Text(
+                            "Official Brand Guidelines 2026 (v1.2) Compliant",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF0284C7)
+                        )
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", fontSize = 22.sp, color = Color(0xFF0F172A))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color(0xFF0F172A)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
@@ -77,11 +96,10 @@ fun JciResourcesScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Horizontal Categories Scroll / Tab Row
             ScrollableTabRow(
                 selectedTabIndex = selectedCategory,
                 containerColor = Color.White,
-                contentColor = Color(0xFF0097D8),
+                contentColor = JciColors.RoyalBlue,
                 edgePadding = 16.dp,
                 divider = { HorizontalDivider(color = Color(0xFFE2E8F0)) }
             ) {
@@ -90,13 +108,16 @@ fun JciResourcesScreen(
                         selected = selectedCategory == index,
                         onClick = { selectedCategory = index },
                         text = {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Text(
                                     cat.title,
                                     fontSize = 13.sp,
                                     fontWeight = if (selectedCategory == index) FontWeight.Bold else FontWeight.Medium
                                 )
-                                if (cat.badge == "Coming Soon") {
+                                if (cat.badge == "Soon") {
                                     Surface(
                                         shape = RoundedCornerShape(4.dp),
                                         color = Color(0xFFF1F5F9)
@@ -118,7 +139,6 @@ fun JciResourcesScreen(
 
             when (selectedCategory) {
                 0 -> {
-                    // 1. OFFICIAL JCI LOGO GENERATOR (FULL FEATURED ENGINE)
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -126,149 +146,342 @@ fun JciResourcesScreen(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
+                        // Configuration Card (Matches iOS 2026 Brand Guidelines v1.2)
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(
                                 modifier = Modifier.padding(18.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text(
-                                    text = "JCI - Official Chapter Logo Generator",
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF130F2D)
-                                )
-                                Text(
-                                    text = "Generates standard corporate-identity chapter brand lockups conforming to JCI Corporate Identity Guidelines (all 7 official styles)",
-                                    fontSize = 11.sp,
-                                    color = Color(0xFF64748B),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-                                )
-
-                                OutlinedTextField(
-                                    value = line1,
-                                    onValueChange = { line1 = it },
-                                    label = { Text("Line 1 (e.g. Tirupati or Ath)") },
-                                    singleLine = true,
+                                Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp)
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Official Chapter Logo Maker",
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = JciColors.BrandBlack2026
+                                    )
+                                    Surface(
+                                        color = Color(0xFFE0F2FE),
+                                        shape = RoundedCornerShape(20.dp)
+                                    ) {
+                                        Text(
+                                            "JCI 2026 Standards",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF0284C7),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+
+                                Text(
+                                    text = "Generates official Plus Jakarta Sans & PMS-accurate JCI vector lockups (PNG, JPG & SVG).",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF64748B)
                                 )
 
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        "LINE 1: LOCATION / CHAPTER NAME * (Proper Case)",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF64748B)
+                                    )
+                                    OutlinedTextField(
+                                        value = line1,
+                                        onValueChange = { line1 = it },
+                                        placeholder = { Text("e.g. Tirupati") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                }
 
-                                OutlinedTextField(
-                                    value = line2,
-                                    onValueChange = { line2 = it },
-                                    label = { Text("Line 2 (Optional, e.g. Innovations or Region)") },
-                                    singleLine = true,
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        "LINE 2: REGION / ZONE (OPTIONAL)",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF64748B)
+                                    )
+                                    OutlinedTextField(
+                                        value = line2,
+                                        onValueChange = { line2 = it },
+                                        placeholder = { Text("e.g. Innovations or Zone XXVI") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                }
+
+                                HorizontalDivider(color = Color(0xFFF1F5F9))
+
+                                // Toggle 1: Secondary Logo Format (Page 10)
+                                Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                        Text(
+                                            "Secondary Logo Format",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF0F172A)
+                                        )
+                                        Text(
+                                            "Includes 'Junior Chamber International' subtitle (Page 10)",
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF64748B)
+                                        )
+                                    }
+                                    Switch(
+                                        checked = isSecondaryLogo,
+                                        onCheckedChange = { isSecondaryLogo = it },
+                                        colors = SwitchDefaults.colors(checkedTrackColor = JciColors.RoyalBlue)
+                                    )
+                                }
+
+                                // Toggle 2: Transparent Background Export
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                        Text(
+                                            "Transparent Background",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF0F172A)
+                                        )
+                                        Text(
+                                            "Export transparent PNGs for overlays, apparel & web",
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF64748B)
+                                        )
+                                    }
+                                    Switch(
+                                        checked = isTransparentBg,
+                                        onCheckedChange = { isTransparentBg = it },
+                                        colors = SwitchDefaults.colors(checkedTrackColor = JciColors.RoyalBlue)
+                                    )
+                                }
                             }
                         }
 
-                        Text(
-                            text = "OFFICIAL BRAND CASES & FORMATS",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF64748B)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Official 2026 Colourways & Social Icons",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF0F172A)
+                            )
+                            Text(
+                                text = "Pages 15-16",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0284C7)
+                            )
+                        }
+
+                        val safeSlug = JciLogoGenerator.toProperCase(line1).ifBlank { "Tirupati" }
+                            .replace(Regex("[^A-Za-z0-9]"), "_")
 
                         logoCases.forEach { caseStyle ->
-                            val logoBmp = remember(line1, line2, caseStyle) {
-                                logoGenerator.renderLogoBitmap(line1, line2, caseStyle)
+                            val previewBmp = remember(line1, line2, caseStyle, isSecondaryLogo, isTransparentBg) {
+                                logoGenerator.renderLogoBitmap(
+                                    line1 = line1,
+                                    line2 = line2,
+                                    caseStyle = caseStyle,
+                                    isSecondaryLogo = isSecondaryLogo,
+                                    isTransparentBg = isTransparentBg,
+                                    width = if (caseStyle.isSocial) 800 else 1200,
+                                    height = 800
+                                )
+                            }
+
+                            val previewBgColor = if (isTransparentBg) {
+                                if (caseStyle == JciLogoGenerator.CaseStyle.LIGHT || caseStyle == JciLogoGenerator.CaseStyle.WHITE_ON_BLUE) {
+                                    Color(0xFF334155)
+                                } else {
+                                    Color(0xFFE2E8F0)
+                                }
+                            } else {
+                                Color(caseStyle.bgType.hexColor)
                             }
 
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                                        verticalAlignment = Alignment.Top
                                     ) {
-                                        Text(caseStyle.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
-                                        Surface(
-                                            color = Color(0xFFE0F2FE),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                "Vector Ready",
-                                                fontSize = 9.sp,
+                                                caseStyle.title,
+                                                fontSize = 14.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF0284C7),
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                color = Color(0xFF0F172A)
                                             )
+                                            Text(
+                                                caseStyle.description,
+                                                fontSize = 11.sp,
+                                                color = Color(0xFF64748B)
+                                            )
+                                        }
+                                        if (isTransparentBg) {
+                                            Surface(
+                                                color = Color(0xFFFEF3C7),
+                                                shape = RoundedCornerShape(4.dp)
+                                            ) {
+                                                Text(
+                                                    "ALPHA PNG",
+                                                    fontSize = 9.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = Color(0xFFB45309),
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
                                         }
                                     }
 
                                     Spacer(modifier = Modifier.height(10.dp))
 
-                                    // Logo preview box with matching background
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(120.dp)
-                                            .background(
-                                                color = Color(caseStyle.bgType.hexColor),
-                                                shape = RoundedCornerShape(8.dp)
-                                            )
-                                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(8.dp)),
+                                            .height(if (caseStyle.isSocial) 160.dp else 130.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(previewBgColor)
+                                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(10.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        androidx.compose.foundation.Image(
-                                            bitmap = logoBmp.asImageBitmap(),
+                                        Image(
+                                            bitmap = previewBmp.asImageBitmap(),
                                             contentDescription = caseStyle.title,
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(90.dp)
+                                                .fillMaxSize()
                                                 .padding(8.dp),
-                                            contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                                            contentScale = ContentScale.Fit
                                         )
                                     }
 
                                     Spacer(modifier = Modifier.height(12.dp))
 
-                                    // Action buttons for saving and sharing
+                                    // 4 Export Buttons matching iOS: PNG, JPG, Vector SVG, Share
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
+                                        // 1. PNG to Gallery (Fixed bug: uses AndroidShareManager.saveBitmapToGallery)
                                         Button(
                                             onClick = {
-                                                val file = logoGenerator.saveBitmap(logoBmp, "JCI_${line1}_${caseStyle.name}.png")
-                                                if (file != null) {
-                                                    Toast.makeText(context, "Saved PNG to Pictures/JCI_Logos!", Toast.LENGTH_SHORT).show()
-                                                }
+                                                val hiRes = logoGenerator.renderLogoBitmap(
+                                                    line1, line2, caseStyle, isSecondaryLogo, isTransparentBg
+                                                )
+                                                AndroidShareManager.saveBitmapToGallery(
+                                                    context = context,
+                                                    bitmap = hiRes,
+                                                    filename = "JCI_${safeSlug}_${caseStyle.name}.png",
+                                                    format = Bitmap.CompressFormat.PNG
+                                                )
                                             },
                                             modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                                             shape = RoundedCornerShape(8.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8))
+                                            colors = ButtonDefaults.buttonColors(containerColor = JciColors.RoyalBlue)
                                         ) {
-                                            Text("💾 Save PNG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(14.dp))
+                                            Spacer(Modifier.width(3.dp))
+                                            Text("PNG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
 
-                                        OutlinedButton(
+                                        // 2. JPG to Gallery (flattens onto opaque background color)
+                                        Button(
                                             onClick = {
-                                                val file = logoGenerator.saveBitmap(logoBmp, "JCI_${line1}_${caseStyle.name}.png")
-                                                if (file != null) {
-                                                    val caption = "Official JCI Logo (${caseStyle.title}) for $line1"
-                                                    AndroidShareManager.shareToWhatsApp(context, file, caption, "image/png")
-                                                }
+                                                val hiRes = logoGenerator.renderLogoBitmap(
+                                                    line1, line2, caseStyle, isSecondaryLogo, isTransparentBg = false
+                                                )
+                                                AndroidShareManager.saveBitmapToGallery(
+                                                    context = context,
+                                                    bitmap = hiRes,
+                                                    filename = "JCI_${safeSlug}_${caseStyle.name}.jpg",
+                                                    format = Bitmap.CompressFormat.JPEG,
+                                                    jpegBackgroundColor = caseStyle.bgType.hexColor
+                                                )
                                             },
                                             modifier = Modifier.weight(1f),
-                                            shape = RoundedCornerShape(8.dp)
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                            shape = RoundedCornerShape(8.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF334155))
                                         ) {
-                                            Text("📤 Share", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("JPG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+
+                                        // 3. Vector SVG Save + Share
+                                        Button(
+                                            onClick = {
+                                                val svg = logoGenerator.generateSvgString(
+                                                    line1, line2, isSecondaryLogo, caseStyle, isTransparentBg
+                                                )
+                                                val filename = "JCI_${safeSlug}_${caseStyle.name}.svg"
+                                                val file = AndroidShareManager.saveSvgToDownloads(context, svg, filename)
+                                                if (file != null) {
+                                                    AndroidShareManager.shareFile(
+                                                        context,
+                                                        file,
+                                                        "Official JCI 2026 Vector SVG (${caseStyle.title}) for $line1",
+                                                        "image/svg+xml",
+                                                        "Share JCI Vector SVG"
+                                                    )
+                                                }
+                                            },
+                                            modifier = Modifier.weight(1.1f),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                            shape = RoundedCornerShape(8.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF091322))
+                                        ) {
+                                            Text("SVG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+
+                                        // 4. Share Image (System Share Sheet / WhatsApp)
+                                        Button(
+                                            onClick = {
+                                                val hiRes = logoGenerator.renderLogoBitmap(
+                                                    line1, line2, caseStyle, isSecondaryLogo, isTransparentBg
+                                                )
+                                                val file = logoGenerator.saveBitmap(hiRes, "JCI_${safeSlug}_${caseStyle.name}.png")
+                                                val caption = "Official JCI 2026 Logo (${caseStyle.title}) for ${JciLogoGenerator.toProperCase(line1)}"
+                                                AndroidShareManager.shareFile(context, file, caption, "image/png", "Share Official JCI Logo")
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                            shape = RoundedCornerShape(8.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E))
+                                        ) {
+                                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(14.dp))
+                                            Spacer(Modifier.width(3.dp))
+                                            Text("Share", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -277,7 +490,6 @@ fun JciResourcesScreen(
                     }
                 }
                 1 -> {
-                    // LETTERHEAD GENERATOR COMING SOON
                     ComingSoonResourceCard(
                         emoji = "📄",
                         title = "Official Chapter Letterhead Generator",
@@ -292,7 +504,6 @@ fun JciResourcesScreen(
                     )
                 }
                 2 -> {
-                    // JCI VISITING CARD GENERATOR COMING SOON
                     ComingSoonResourceCard(
                         emoji = "🪪",
                         title = "JCI Visiting Card & Business Badge Generator",
@@ -307,7 +518,6 @@ fun JciResourcesScreen(
                     )
                 }
                 3 -> {
-                    // CERTIFICATE GENERATOR COMING SOON
                     ComingSoonResourceCard(
                         emoji = "🏆",
                         title = "JCI Official Certificate & Award Generator",
@@ -321,10 +531,145 @@ fun JciResourcesScreen(
                         )
                     )
                 }
+                4 -> {
+                    GovernanceDocumentsView()
+                }
             }
         }
     }
 }
+
+@Composable
+private fun GovernanceDocumentsView() {
+    val context = LocalContext.current
+    val docs = remember {
+        listOf(
+            GovernanceDoc(
+                title = "JCI Brand Guidelines 2026 (v1.2)",
+                subtitle = "Official PMS colors, Plus Jakarta Sans typography, clear space & logo usage rules",
+                tag = "BRANDING",
+                color = Color(0xFF0097D7)
+            ),
+            GovernanceDoc(
+                title = "JCI Constitution & Policy 2027",
+                subtitle = "Global & JCI India governing articles, Local Organization charter & membership bylaws",
+                tag = "CONSTITUTION",
+                color = Color(0xFF005BAA)
+            ),
+            GovernanceDoc(
+                title = "Chapter Installation Protocol",
+                subtitle = "Step-by-step induction script, Presidential oath, collar handover & dignitary seating",
+                tag = "PROTOCOL",
+                color = Color(0xFF7C3AED)
+            ),
+            GovernanceDoc(
+                title = "Parliamentary Procedures (Robert's Rules)",
+                subtitle = "Official GBM motions, quorum rules, voting protocol & minutes formatting",
+                tag = "GOVERNANCE",
+                color = Color(0xFF059669)
+            ),
+            GovernanceDoc(
+                title = "Award Bidding Templates",
+                subtitle = "100% Efficiency, Zonecon & Natcon project report formats and scoring rubrics",
+                tag = "AWARDS",
+                color = Color(0xFFD97706)
+            )
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            "OFFICIAL JCI GOVERNANCE & MANUALS",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color(0xFF64748B)
+        )
+
+        docs.forEach { doc ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(doc.color.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Default.Description,
+                            contentDescription = null,
+                            tint = doc.color,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Surface(
+                            color = doc.color.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                doc.tag,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = doc.color,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            doc.title,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF0F172A)
+                        )
+                        Text(
+                            doc.subtitle,
+                            fontSize = 11.sp,
+                            color = Color(0xFF64748B),
+                            lineHeight = 15.sp
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            Toast.makeText(context, "Opening ${doc.title}...", Toast.LENGTH_SHORT).show()
+                        }
+                    ) {
+                        Icon(
+                            Icons.Default.Download,
+                            contentDescription = "Download",
+                            tint = doc.color
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class GovernanceDoc(
+    val title: String,
+    val subtitle: String,
+    val tag: String,
+    val color: Color
+)
 
 @Composable
 fun ComingSoonResourceCard(
@@ -347,7 +692,7 @@ fun ComingSoonResourceCard(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(2.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFBAE6FD))
+            border = BorderStroke(1.dp, Color(0xFFBAE6FD))
         ) {
             Column(
                 modifier = Modifier
@@ -401,9 +746,7 @@ fun ComingSoonResourceCard(
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
-
                 HorizontalDivider(color = Color(0xFFF1F5F9))
-
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
@@ -435,7 +778,7 @@ fun ComingSoonResourceCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = Color(0xFFF8FAFC),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                    border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -457,4 +800,3 @@ data class ResourceCategory(
     val title: String,
     val badge: String
 )
-

@@ -6,6 +6,7 @@ sealed class Screen(val id: String, val title: String, val icon: String) {
     object Members : Screen("members", "Members", "👥")
     object ScanCard : Screen("scan_card", "Scan Card", "📇")
     object Flyers : Screen("flyers", "Flyers", "⚡")
+    object Celebrations : Screen("celebrations", "Celebrations", "🎉")
     object Store : Screen("store", "Store", "🛍️")
     object WebsitePortal : Screen("website_portal", "LO Website", "🌐")
     object Resources : Screen("resources", "JCI Resources", "🗂️")

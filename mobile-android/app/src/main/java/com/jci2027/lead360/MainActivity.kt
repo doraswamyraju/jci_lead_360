@@ -1,12 +1,14 @@
 package com.jci2027.lead360
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import coil.compose.AsyncImage
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,82 +26,187 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.google.firebase.messaging.FirebaseMessaging
 import com.jci2027.lead360.auth.LoginScreen
+import com.jci2027.lead360.engine.AndroidFlyerRenderer
 import com.jci2027.lead360.navigation.Screen
+import com.jci2027.lead360.network.ApiClient
+import com.jci2027.lead360.network.MemberDto
 import com.jci2027.lead360.president.PresidentFlyerStudioScreen
-import com.jci2027.lead360.screens.ChapterWebsiteBuilderScreen
-import com.jci2027.lead360.screens.DashboardOverviewScreen
-import com.jci2027.lead360.screens.FramesScreen
-import com.jci2027.lead360.screens.InteractiveCalendarScreen
-import com.jci2027.lead360.screens.InternalPhotoStore
-import com.jci2027.lead360.screens.JciResourcesScreen
-import com.jci2027.lead360.screens.LgbAndPstManagementScreen
-import com.jci2027.lead360.screens.MembersAndNetworkingScreen
-import com.jci2027.lead360.screens.NotificationCenterBottomSheet
-import com.jci2027.lead360.screens.ProfileScreen
-import com.jci2027.lead360.screens.ProjectsAndTasksScreen
-import com.jci2027.lead360.screens.ScanCardModuleScreen
-import com.jci2027.lead360.screens.VendorStoreScreen
-import com.jci2027.lead360.engine.QrCodeGenerator
+import com.jci2027.lead360.screens.*
+import com.jci2027.lead360.service.AppEventBus
+import com.jci2027.lead360.service.LocationTrackingService
+import com.jci2027.lead360.service.PushNotificationManager
 import com.jci2027.lead360.theme.JciColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+
+    // Reactive deep-link trigger so tapping notifications while app is open navigates immediately
+    private val deepLinkContactId = MutableStateFlow<String?>(null)
+    private val deepLinkOpenScreen = MutableStateFlow<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        val cId = intent?.getStringExtra("target_contact_id")
+        val openScr = intent?.getStringExtra("open_screen")
+        if (!cId.isNullOrBlank()) deepLinkContactId.value = cId
+        if (!openScr.isNullOrBlank()) deepLinkOpenScreen.value = openScr
+    }
+
+    private fun clearSessionOnly(prefs: android.content.SharedPreferences) {
+        // Selective sign-out matching iOS: preserves remembered credentials & chapter settings
+        prefs.edit()
+            .remove("auth_token")
+            .remove("auth_role")
+            .remove("auth_name")
+            .remove("auth_chapter")
+            .remove("auth_user_id")
+            .remove("auth_photo_url")
+            .remove("president_photo_server_url")
+            .apply()
+        PushNotificationManager.stopNotificationSync()
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocationTrackingService.init(this)
+        handleIncomingIntent(intent)
+
         setContent {
             MaterialTheme {
-                val context = androidx.compose.ui.platform.LocalContext.current
+                val context = LocalContext.current
                 val prefs = remember { context.getSharedPreferences("lead360_auth_prefs", Context.MODE_PRIVATE) }
-                
+
                 var token by remember { mutableStateOf<String?>(prefs.getString("auth_token", null)) }
                 var userRole by remember { mutableStateOf(prefs.getString("auth_role", "PRESIDENT") ?: "PRESIDENT") }
                 var userName by remember { mutableStateOf(prefs.getString("auth_name", "JC Doraswamy Raju") ?: "JC Doraswamy Raju") }
                 var userChapter by remember { mutableStateOf(prefs.getString("auth_chapter", "JCI Tirupati Innovations") ?: "JCI Tirupati Innovations") }
+                var currentUserId by remember { mutableStateOf(prefs.getString("auth_user_id", "usr_pres_01") ?: "usr_pres_01") }
 
                 var userPhotoPath by remember { mutableStateOf(prefs.getString("president_photo_path", null)) }
-                var serverPhotoUrl by remember { mutableStateOf(prefs.getString("president_photo_server_url", null)) }
+                var serverPhotoUrl by remember {
+                    mutableStateOf(prefs.getString("auth_photo_url", null) ?: prefs.getString("president_photo_server_url", null))
+                }
                 var chapterLogoPath by remember { mutableStateOf(prefs.getString("chapter_logo_path", null)) }
+                var chapterLogoUrl by remember { mutableStateOf(prefs.getString("auth_chapter_logo_url", null)) }
+
+                val logoVersion by AppEventBus.chapterLogoVersion.collectAsState()
+                val unreadCount by PushNotificationManager.unreadCount.collectAsState()
+                val totalExchangesCount by PushNotificationManager.totalExchangesCount.collectAsState()
 
                 val userProfileBitmap = remember(userPhotoPath) {
                     InternalPhotoStore.loadBitmapFromInternalStorage(userPhotoPath)
                 }
+                val chapterLogoBitmap = remember(chapterLogoPath, logoVersion) {
+                    InternalPhotoStore.loadBitmapFromInternalStorage(prefs.getString("chapter_logo_path", chapterLogoPath))
+                }
 
-                val chapterLogoBitmap = remember(chapterLogoPath) {
-                    InternalPhotoStore.loadBitmapFromInternalStorage(chapterLogoPath)
+                // Request notification permission & register FCM for ALL authenticated roles
+                val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission(),
+                    onResult = { }
+                )
+
+                LaunchedEffect(token) {
+                    val activeToken = token ?: return@LaunchedEffect
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    runCatching { FirebaseMessaging.getInstance().subscribeToTopic("presidents") }
+                    runCatching {
+                        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                val fcmToken = task.result
+                                prefs.edit().putString("fcm_device_token", fcmToken).apply()
+                                PushNotificationManager.syncFcmTokenToBackend(activeToken, fcmToken)
+                            }
+                        }
+                    }
+
+                    // Start live 5-second notification & exchange polling
+                    PushNotificationManager.startNotificationSync(context, activeToken)
+
+                    // Sync live leader portrait & remote chapter logo on launch (matches iOS JCI2027App.swift)
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val leaderResp = ApiClient.service.getLeaderProfile(currentUserId.ifBlank { "usr_pres_01" })
+                            val remotePhoto = leaderResp.body()?.leader?.photoUrl
+                            if (!remotePhoto.isNullOrBlank()) {
+                                prefs.edit()
+                                    .putString("auth_photo_url", remotePhoto)
+                                    .putString("president_photo_server_url", remotePhoto)
+                                    .apply()
+                                withContext(Dispatchers.Main) { serverPhotoUrl = remotePhoto }
+                            }
+                        } catch (_: Exception) {}
+
+                        try {
+                            val auth = if (activeToken.startsWith("Bearer ")) activeToken else "Bearer $activeToken"
+                            val chapResp = ApiClient.service.fetchChapterDetails(auth)
+                            val remoteLogo = chapResp.body()?.chapter?.logoUrl
+                            if (!remoteLogo.isNullOrBlank()) {
+                                prefs.edit().putString("auth_chapter_logo_url", remoteLogo).apply()
+                                withContext(Dispatchers.Main) { chapterLogoUrl = remoteLogo }
+                                if (chapterLogoBitmap == null) {
+                                    val bmp = AndroidFlyerRenderer.downloadBitmap(remoteLogo)
+                                    if (bmp != null) {
+                                        val savedPath = InternalPhotoStore.saveBitmapToInternalStorage(context, bmp, "chapter_official_logo.png")
+                                        if (savedPath != null) {
+                                            prefs.edit().putString("chapter_logo_path", savedPath).apply()
+                                            withContext(Dispatchers.Main) {
+                                                chapterLogoPath = savedPath
+                                                AppEventBus.notifyChapterLogoUpdated()
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (_: Exception) {}
+                    }
                 }
 
                 if (token == null) {
                     LoginScreen(
-                        onLoginSuccess = { t, role, name, chapter ->
+                        onLoginSuccess = { t, role, name, chapter, uId, pUrl ->
                             token = t
                             userRole = role
                             userName = name
                             userChapter = chapter
+                            currentUserId = uId
                             userPhotoPath = prefs.getString("president_photo_path", null)
-                            serverPhotoUrl = prefs.getString("president_photo_server_url", null)
+                            serverPhotoUrl = pUrl ?: prefs.getString("auth_photo_url", null)
                             chapterLogoPath = prefs.getString("chapter_logo_path", null)
+                            chapterLogoUrl = prefs.getString("auth_chapter_logo_url", null)
                         }
                     )
                 } else if (userRole.equals("SUPER_ADMIN", ignoreCase = true) || userRole.equals("ADMIN", ignoreCase = true)) {
-                    // Dedicated Super Admin Experience with Parity to Web Admin Module
                     com.jci2027.lead360.admin.AdminAppContainer(
                         token = token!!,
                         onSignOut = {
-                            prefs.edit().clear().apply()
+                            clearSessionOnly(prefs)
                             token = null
                         }
                     )
                 } else if (userRole.equals("VENDOR", ignoreCase = true)) {
-                    // Dedicated standalone Vendor App experience for official vendors
                     com.jci2027.lead360.vendor.VendorAppContainer(
                         onExitVendorMode = {
-                            prefs.edit().clear().apply()
+                            clearSessionOnly(prefs)
                             token = null
                         }
                     )
@@ -111,8 +217,22 @@ class MainActivity : ComponentActivity() {
                     var showNotificationBottomSheet by remember { mutableStateOf(false) }
                     var showExchangeQrModal by remember { mutableStateOf(false) }
                     var startWithScanner by remember { mutableStateOf(false) }
+                    var celebrationPreselectedMember by remember { mutableStateOf<MemberDto?>(null) }
 
-                    // Navigation items for BottomBar (Report Primary Navigation)
+                    val incomingContactId by deepLinkContactId.collectAsState()
+                    val incomingOpenScreen by deepLinkOpenScreen.collectAsState()
+                    var targetContactId by remember { mutableStateOf<String?>(null) }
+
+                    LaunchedEffect(incomingContactId, incomingOpenScreen) {
+                        if (incomingOpenScreen == "scan_card" || !incomingContactId.isNullOrBlank()) {
+                            targetContactId = incomingContactId
+                            startWithScanner = false
+                            currentScreen = Screen.ScanCard
+                            deepLinkContactId.value = null
+                            deepLinkOpenScreen.value = null
+                        }
+                    }
+
                     val bottomNavItems = listOf(
                         Screen.Dashboard,
                         Screen.Projects,
@@ -121,179 +241,39 @@ class MainActivity : ComponentActivity() {
                         Screen.Store
                     )
 
-                    var targetContactId by remember { mutableStateOf<String?>(intent.getStringExtra("target_contact_id")) }
-                    val currentUserId = remember { prefs.getString("auth_user_id", "usr_pres_01") ?: "usr_pres_01" }
-
-                    // Notification permission launcher for Android 13+ (TIRAMISU)
-                    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-                        contract = ActivityResultContracts.RequestPermission(),
-                        onResult = { isGranted ->
-                            android.util.Log.d("FCM", "POST_NOTIFICATIONS granted: $isGranted")
-                        }
-                    )
-
-                    // Check notification launch intents & register FCM tokens/topics
-                    LaunchedEffect(Unit) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        }
-
-                        // Subscribe to broadcast presidents topic so alerts are delivered even before individual token sync
-                        try {
-                            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("presidents")
-                        } catch (_: Exception) {}
-
-                        val openScreen = intent.getStringExtra("open_screen")
-                        if (openScreen == "scan_card" || !targetContactId.isNullOrBlank()) {
-                            currentScreen = Screen.ScanCard
-                        }
-
-                        // Register FCM Token with backend
-                        com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                            if (task.isSuccessful) {
-                                val fcmToken = task.result
-                                prefs.edit().putString("fcm_device_token", fcmToken).apply()
-                                if (!token.isNullOrBlank()) {
-                                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                                        try {
-                                            val retrofit = retrofit2.Retrofit.Builder()
-                                                .baseUrl("https://lead.sriddha.com")
-                                                .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
-                                                .build()
-                                            val service = retrofit.create(com.jci2027.lead360.network.ApiService::class.java)
-                                            service.updateFcmToken("Bearer $token", mapOf("fcmToken" to fcmToken))
-                                        } catch (_: Exception) {}
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Modal BottomSheet Notification Center
                     if (showNotificationBottomSheet) {
                         NotificationCenterBottomSheet(
                             token = token,
                             onDismiss = { showNotificationBottomSheet = false },
                             onNavigateToContact = { contactId ->
                                 targetContactId = contactId
+                                startWithScanner = false
                                 currentScreen = Screen.ScanCard
                             }
                         )
                     }
 
-                    // Luxury Instant Exchange QR Code Modal Dialog
                     if (showExchangeQrModal) {
-                        val exchangeUrl = QrCodeGenerator.buildExchangeUrl(leaderId = currentUserId, baseUrl = "https://lead.sriddha.com")
-                        val qrBitmap = remember(currentUserId) {
-                            QrCodeGenerator.generateQrBitmap(exchangeUrl, width = 480, height = 480)
-                        }
-
-                        AlertDialog(
-                            onDismissRequest = { showExchangeQrModal = false },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        showExchangeQrModal = false
-                                        currentScreen = Screen.ScanCard
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Open Full Scanner", fontWeight = FontWeight.Bold)
-                                }
-                            },
-                            dismissButton = {
-                                OutlinedButton(
-                                    onClick = { showExchangeQrModal = false },
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Close")
-                                }
-                            },
-                            title = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .background(
-                                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                                    listOf(Color(0xFF0097D8), Color(0xFF002F6C))
-                                                ),
-                                                CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.ic_qr_code),
-                                            contentDescription = "QR Code",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    Column {
-                                        Text("Exchange Contacts", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Color(0xFF0F172A))
-                                        Text("President Digital Card", fontSize = 11.sp, color = Color(0xFF64748B))
-                                    }
-                                }
-                            },
-                            text = {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(16.dp),
-                                        color = Color.White,
-                                        border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFE2E8F0)),
-                                        shadowElevation = 6.dp,
-                                        modifier = Modifier.padding(8.dp)
-                                    ) {
-                                        if (qrBitmap != null) {
-                                            Image(
-                                                bitmap = qrBitmap.asImageBitmap(),
-                                                contentDescription = "President Contact Exchange QR Code",
-                                                modifier = Modifier
-                                                    .size(220.dp)
-                                                    .padding(14.dp)
-                                            )
-                                        } else {
-                                            Box(
-                                                modifier = Modifier.size(220.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                CircularProgressIndicator(color = Color(0xFF0097D8))
-                                            }
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text(
-                                        text = "Scan with any smartphone camera to instantly exchange contacts with $userName",
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF475569),
-                                        lineHeight = 16.sp
-                                    )
-                                }
-                            },
-                            containerColor = Color.White,
-                            shape = RoundedCornerShape(20.dp)
+                        ExchangeQrDialog(
+                            userId = currentUserId,
+                            userName = userName,
+                            chapterName = userChapter,
+                            totalExchangesCount = totalExchangesCount,
+                            onDismiss = { showExchangeQrModal = false },
+                            onOpenScanner = {
+                                startWithScanner = true
+                                currentScreen = Screen.ScanCard
+                            }
                         )
                     }
 
-                    // Navigation Drawer Sidebar (Full Screen Drawer)
                     ModalNavigationDrawer(
                         drawerState = drawerState,
                         drawerContent = {
                             ModalDrawerSheet(
                                 drawerContainerColor = JciColors.DeepNavy,
                                 drawerContentColor = Color.White,
-                                modifier = Modifier
-                                    .width(300.dp)
-                                    .fillMaxHeight()
+                                modifier = Modifier.width(300.dp).fillMaxHeight()
                             ) {
                                 Column(
                                     modifier = Modifier
@@ -306,30 +286,31 @@ class MainActivity : ComponentActivity() {
                                             .fillMaxWidth()
                                             .padding(horizontal = 20.dp, vertical = 16.dp)
                                     ) {
-                                        // Header: Chapter Logo or Default LEAD360 logo
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
                                             color = Color.White,
                                             modifier = Modifier.padding(bottom = 12.dp)
                                         ) {
+                                            val resolvedLogoUrl = ApiClient.resolveUrl(chapterLogoUrl)
                                             if (chapterLogoBitmap != null) {
                                                 Image(
                                                     bitmap = chapterLogoBitmap.asImageBitmap(),
                                                     contentDescription = "Chapter Logo",
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .height(48.dp)
-                                                        .padding(6.dp),
+                                                    modifier = Modifier.fillMaxWidth().height(48.dp).padding(6.dp),
+                                                    contentScale = ContentScale.Fit
+                                                )
+                                            } else if (resolvedLogoUrl != null) {
+                                                AsyncImage(
+                                                    model = resolvedLogoUrl,
+                                                    contentDescription = "Chapter Logo",
+                                                    modifier = Modifier.fillMaxWidth().height(48.dp).padding(6.dp),
                                                     contentScale = ContentScale.Fit
                                                 )
                                             } else {
                                                 Image(
                                                     painter = painterResource(id = R.drawable.lead360_logo),
                                                     contentDescription = "JCI LEAD360 Official Logo",
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .height(44.dp)
-                                                        .padding(6.dp)
+                                                    modifier = Modifier.fillMaxWidth().height(44.dp).padding(6.dp)
                                                 )
                                             }
                                         }
@@ -338,33 +319,12 @@ class MainActivity : ComponentActivity() {
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(42.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color(0xFF0097D8)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (userProfileBitmap != null) {
-                                                    Image(
-                                                        bitmap = userProfileBitmap.asImageBitmap(),
-                                                        contentDescription = userName,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                        contentScale = ContentScale.Crop
-                                                    )
-                                                } else if (!serverPhotoUrl.isNullOrBlank()) {
-                                                    val photoFullUrl = if (serverPhotoUrl!!.startsWith("http")) serverPhotoUrl!! else "https://lead.sriddha.com$serverPhotoUrl"
-                                                    AsyncImage(
-                                                        model = photoFullUrl,
-                                                        contentDescription = userName,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                        contentScale = ContentScale.Crop
-                                                    )
-                                                } else {
-                                                    Text(userName.firstOrNull()?.toString() ?: "P", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                                }
-                                            }
-
+                                            TopAvatarCircle(
+                                                sizeDp = 42,
+                                                userName = userName,
+                                                localBitmap = userProfileBitmap,
+                                                serverPhotoUrl = serverPhotoUrl
+                                            )
                                             Column {
                                                 Text(userName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                                 Text(userChapter, color = Color(0xFFBAE6FD), fontSize = 11.sp, maxLines = 1)
@@ -374,7 +334,7 @@ class MainActivity : ComponentActivity() {
 
                                     HorizontalDivider(color = Color(0xFF1E293B))
 
-                                    // Drawer Navigation Items
+                                    // All 14 Drawer Items matching iOS AppScreen.drawerItems (includes Celebrations after Flyers)
                                     val drawerItems = listOf(
                                         Screen.Dashboard,
                                         Screen.Projects,
@@ -383,6 +343,7 @@ class MainActivity : ComponentActivity() {
                                         Screen.ScanCard,
                                         Screen.Store,
                                         Screen.Flyers,
+                                        Screen.Celebrations,
                                         Screen.WebsitePortal,
                                         Screen.Calendar,
                                         Screen.Lgb,
@@ -409,6 +370,7 @@ class MainActivity : ComponentActivity() {
                                             },
                                             selected = isSelected,
                                             onClick = {
+                                                if (screen == Screen.Celebrations) celebrationPreselectedMember = null
                                                 currentScreen = screen
                                                 coroutineScope.launch { drawerState.close() }
                                             },
@@ -423,12 +385,11 @@ class MainActivity : ComponentActivity() {
                                     Spacer(modifier = Modifier.height(16.dp))
                                     HorizontalDivider(color = Color(0xFF1E293B))
 
-                                    // Sign-out link at drawer bottom
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable {
-                                                prefs.edit().clear().apply()
+                                                clearSessionOnly(prefs)
                                                 token = null
                                                 coroutineScope.launch { drawerState.close() }
                                             }
@@ -456,46 +417,46 @@ class MainActivity : ComponentActivity() {
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier.clickable { currentScreen = Screen.Dashboard }
                                         ) {
-                                            // Dynamic Logo: Shows Chapter Logo if uploaded, else official Lead360 Logo
                                             Surface(
                                                 shape = RoundedCornerShape(8.dp),
                                                 color = Color.White,
                                                 shadowElevation = 2.dp
                                             ) {
+                                                val resolvedLogoUrl = ApiClient.resolveUrl(chapterLogoUrl)
                                                 if (chapterLogoBitmap != null) {
                                                     Image(
                                                         bitmap = chapterLogoBitmap.asImageBitmap(),
                                                         contentDescription = userChapter,
-                                                        modifier = Modifier
-                                                            .height(36.dp)
-                                                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                                                        modifier = Modifier.height(36.dp).padding(horizontal = 8.dp, vertical = 3.dp),
+                                                        contentScale = ContentScale.Fit
+                                                    )
+                                                } else if (resolvedLogoUrl != null) {
+                                                    AsyncImage(
+                                                        model = resolvedLogoUrl,
+                                                        contentDescription = userChapter,
+                                                        modifier = Modifier.height(36.dp).padding(horizontal = 8.dp, vertical = 3.dp),
                                                         contentScale = ContentScale.Fit
                                                     )
                                                 } else {
                                                     Image(
                                                         painter = painterResource(id = R.drawable.lead360_logo),
                                                         contentDescription = "LEAD360 Home",
-                                                        modifier = Modifier
-                                                            .height(30.dp)
-                                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                                        modifier = Modifier.height(30.dp).padding(horizontal = 8.dp, vertical = 3.dp)
                                                     )
                                                 }
                                             }
                                         }
                                     },
                                     navigationIcon = {
-                                        IconButton(onClick = {
-                                            coroutineScope.launch { drawerState.open() }
-                                        }) {
+                                        IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
                                             Text("☰", color = Color.White, fontSize = 22.sp)
                                         }
                                     },
                                     actions = {
-                                        // Quick Access Contact Exchange QR Code Action (Explicit QR Badge)
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
                                             color = Color(0xFF0097D8).copy(alpha = 0.25f),
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.6f)),
+                                            border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.6f)),
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(8.dp))
                                                 .clickable { showExchangeQrModal = true }
@@ -517,46 +478,36 @@ class MainActivity : ComponentActivity() {
 
                                         Spacer(modifier = Modifier.width(4.dp))
 
-                                        // Notification Bell -> Opens BottomSheet
+                                        // Notification Bell with Live Red Unread Badge Dot (matches iOS TopBarView)
                                         IconButton(onClick = { showNotificationBottomSheet = true }) {
-                                            Text("🔔", fontSize = 18.sp)
-                                        }
-
-                                        // Profile Avatar Shortcut (Displays actual User Photo or Server Photo if available)
-                                        IconButton(onClick = { currentScreen = Screen.Profile }) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(36.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color(0xFF0097D8))
-                                                    .border(1.5.dp, Color(0xFFBAE6FD), CircleShape),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (userProfileBitmap != null) {
-                                                    Image(
-                                                        bitmap = userProfileBitmap.asImageBitmap(),
-                                                        contentDescription = userName,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                        contentScale = ContentScale.Crop
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text("🔔", fontSize = 18.sp)
+                                                if (unreadCount > 0) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(10.dp)
+                                                            .align(Alignment.TopEnd)
+                                                            .offset(x = 2.dp, y = (-2).dp)
+                                                            .clip(CircleShape)
+                                                            .background(Color(0xFFEF4444))
+                                                            .border(1.5.dp, JciColors.DeepNavyDark, CircleShape)
                                                     )
-                                                } else if (!serverPhotoUrl.isNullOrBlank()) {
-                                                    val photoFullUrl = if (serverPhotoUrl!!.startsWith("http")) serverPhotoUrl!! else "https://lead.sriddha.com$serverPhotoUrl"
-                                                    AsyncImage(
-                                                        model = photoFullUrl,
-                                                        contentDescription = userName,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                        contentScale = ContentScale.Crop
-                                                    )
-                                                } else {
-                                                    Text(userName.firstOrNull()?.toString() ?: "P", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                                 }
                                             }
                                         }
 
-                                        // Sleek Header Logout Button (Standard exit-to-app logout vector icon)
+                                        IconButton(onClick = { currentScreen = Screen.Profile }) {
+                                            TopAvatarCircle(
+                                                sizeDp = 36,
+                                                userName = userName,
+                                                localBitmap = userProfileBitmap,
+                                                serverPhotoUrl = serverPhotoUrl
+                                            )
+                                        }
+
                                         IconButton(
                                             onClick = {
-                                                prefs.edit().clear().apply()
+                                                clearSessionOnly(prefs)
                                                 token = null
                                             }
                                         ) {
@@ -568,27 +519,17 @@ class MainActivity : ComponentActivity() {
                                             )
                                         }
                                     },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = JciColors.DeepNavyDark
-                                    )
+                                    colors = TopAppBarDefaults.topAppBarColors(containerColor = JciColors.DeepNavyDark)
                                 )
                             },
                             bottomBar = {
-                                NavigationBar(
-                                    containerColor = Color.White,
-                                    tonalElevation = 8.dp
-                                ) {
+                                NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
                                     bottomNavItems.forEach { screen ->
                                         val isSelected = currentScreen == screen
                                         NavigationBarItem(
                                             selected = isSelected,
                                             onClick = { currentScreen = screen },
-                                            icon = {
-                                                Text(
-                                                    text = screen.icon,
-                                                    fontSize = 18.sp
-                                                )
-                                            },
+                                            icon = { Text(text = screen.icon, fontSize = 18.sp) },
                                             label = {
                                                 Text(
                                                     text = screen.title,
@@ -606,29 +547,31 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         ) { innerPadding ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                            ) {
+                            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                                 when (currentScreen) {
                                     Screen.Dashboard -> DashboardOverviewScreen(
+                                        token = token,
+                                        userId = currentUserId,
                                         presidentName = userName,
                                         chapterName = userChapter,
                                         presidentPhotoBitmap = userProfileBitmap,
                                         serverPhotoUrl = serverPhotoUrl,
                                         chapterLogoBitmap = chapterLogoBitmap,
+                                        onPhotoUrlRefreshed = { newUrl -> serverPhotoUrl = newUrl },
+                                        onOpenQrExchange = { showExchangeQrModal = true },
+                                        onOpenNotifications = { showNotificationBottomSheet = true },
                                         onNavigateTab = { tabId ->
-                                            if (tabId == "scan_card") {
-                                                startWithScanner = true
-                                            }
+                                            if (tabId == "scan_card") startWithScanner = true
+                                            if (tabId == "celebrations") celebrationPreselectedMember = null
                                             currentScreen = when (tabId) {
                                                 "projects" -> Screen.Projects
                                                 "members" -> Screen.Members
                                                 "scan_card" -> Screen.ScanCard
                                                 "store" -> Screen.Store
+                                                "vendor" -> Screen.Vendor
                                                 "flyers" -> Screen.Flyers
-                                                "website_builder" -> Screen.WebsitePortal
+                                                "celebrations" -> Screen.Celebrations
+                                                "website_builder", "website_portal" -> Screen.WebsitePortal
                                                 "resources" -> Screen.Resources
                                                 "calendar" -> Screen.Calendar
                                                 "lgb" -> Screen.Lgb
@@ -645,10 +588,15 @@ class MainActivity : ComponentActivity() {
                                     Screen.Members -> MembersAndNetworkingScreen(
                                         chapterName = userChapter,
                                         token = token,
+                                        currentMemberId = currentUserId,
                                         onBack = { currentScreen = Screen.Dashboard },
-                                        onNavigateToScanCard = { 
+                                        onNavigateToScanCard = {
                                             startWithScanner = false
-                                            currentScreen = Screen.ScanCard 
+                                            currentScreen = Screen.ScanCard
+                                        },
+                                        onOpenCelebrationFlyer = { member ->
+                                            celebrationPreselectedMember = member
+                                            currentScreen = Screen.Celebrations
                                         }
                                     )
                                     Screen.ScanCard -> ScanCardModuleScreen(
@@ -656,10 +604,10 @@ class MainActivity : ComponentActivity() {
                                         token = token,
                                         initialTargetContactId = targetContactId,
                                         startWithScanner = startWithScanner,
-                                        onBack = { 
+                                        onBack = {
                                             startWithScanner = false
                                             targetContactId = null
-                                            currentScreen = Screen.Dashboard 
+                                            currentScreen = Screen.Dashboard
                                         }
                                     )
                                     Screen.Store -> VendorStoreScreen(
@@ -671,8 +619,17 @@ class MainActivity : ComponentActivity() {
                                         token = token!!,
                                         presidentName = userName,
                                         chapterName = userChapter,
+                                        userId = currentUserId,
+                                        serverPhotoUrl = serverPhotoUrl,
                                         chapterLogoBitmap = chapterLogoBitmap,
                                         presidentPhotoBitmap = userProfileBitmap
+                                    )
+                                    Screen.Celebrations -> CelebrationFlyersScreen(
+                                        token = token!!,
+                                        presidentName = userName,
+                                        chapterName = userChapter,
+                                        preselectedMember = celebrationPreselectedMember,
+                                        onBack = { currentScreen = Screen.Dashboard }
                                     )
                                     Screen.WebsitePortal -> ChapterWebsiteBuilderScreen(
                                         chapterName = userChapter,
@@ -684,16 +641,18 @@ class MainActivity : ComponentActivity() {
                                         onBack = { currentScreen = Screen.Dashboard }
                                     )
                                     Screen.Calendar -> InteractiveCalendarScreen(
-                                        onNavigateToFlyer = { title, date ->
-                                            currentScreen = Screen.Flyers
-                                        }
+                                        onNavigateToFlyer = { _, _ -> currentScreen = Screen.Flyers },
+                                        onBack = { currentScreen = Screen.Dashboard }
                                     )
                                     Screen.Lgb -> LgbAndPstManagementScreen(
                                         token = token!!,
                                         chapterName = userChapter,
-                                        presidentName = userName
+                                        presidentName = userName,
+                                        onBack = { currentScreen = Screen.Dashboard }
                                     )
-                                    Screen.Frames -> FramesScreen()
+                                    Screen.Frames -> FramesScreen(
+                                        onBack = { currentScreen = Screen.Dashboard }
+                                    )
                                     Screen.Vendor -> com.jci2027.lead360.vendor.VendorAppContainer(
                                         onExitVendorMode = { currentScreen = Screen.Dashboard }
                                     )
@@ -702,8 +661,10 @@ class MainActivity : ComponentActivity() {
                                         chapterName = userChapter,
                                         role = userRole,
                                         token = token,
+                                        userId = currentUserId,
+                                        onBack = { currentScreen = Screen.Dashboard },
                                         onLogout = {
-                                            prefs.edit().clear().apply()
+                                            clearSessionOnly(prefs)
                                             token = null
                                         },
                                         onProfileUpdated = { updatedName, updatedChapter, photoPath, logoPath ->
@@ -711,7 +672,8 @@ class MainActivity : ComponentActivity() {
                                             userChapter = updatedChapter
                                             userPhotoPath = photoPath
                                             chapterLogoPath = logoPath
-                                            serverPhotoUrl = prefs.getString("president_photo_server_url", null)
+                                            serverPhotoUrl = prefs.getString("auth_photo_url", null) ?: prefs.getString("president_photo_server_url", null)
+                                            chapterLogoUrl = prefs.getString("auth_chapter_logo_url", null)
                                         }
                                     )
                                 }
@@ -720,6 +682,49 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TopAvatarCircle(
+    sizeDp: Int,
+    userName: String,
+    localBitmap: android.graphics.Bitmap?,
+    serverPhotoUrl: String?
+) {
+    var loadFailed by remember(serverPhotoUrl) { mutableStateOf(false) }
+    val resolvedUrl = ApiClient.resolveUrl(serverPhotoUrl)
+    Box(
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .clip(CircleShape)
+            .background(Color(0xFF0097D8))
+            .border(1.5.dp, Color(0xFFBAE6FD), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (localBitmap != null) {
+            Image(
+                bitmap = localBitmap.asImageBitmap(),
+                contentDescription = userName,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else if (resolvedUrl != null && !loadFailed) {
+            AsyncImage(
+                model = resolvedUrl,
+                contentDescription = userName,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                onError = { loadFailed = true }
+            )
+        } else {
+            Text(
+                userName.firstOrNull()?.uppercase() ?: "P",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = (sizeDp * 0.4f).sp
+            )
         }
     }
 }

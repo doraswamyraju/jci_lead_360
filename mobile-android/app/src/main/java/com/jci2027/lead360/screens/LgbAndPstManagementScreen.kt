@@ -1,11 +1,11 @@
 package com.jci2027.lead360.screens
 
-import android.graphics.Bitmap
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,795 +13,391 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.jci2027.lead360.engine.JciLogoGenerator
+import com.jci2027.lead360.network.ApiClient
 import com.jci2027.lead360.share.AndroidShareManager
-import kotlinx.coroutines.launch
+import com.jci2027.lead360.theme.JciColors
+import java.util.UUID
 
-data class TeamMemberItem(
-    val id: String = "",
-    var role: String,
-    var name: String,
-    var email: String,
-    var phone: String,
-    var photoUri: Uri? = null,
-    val status: String = "Active"
+data class LgbOfficerItem(
+    val id: String,
+    val name: String,
+    val role: String,
+    val phone: String,
+    val email: String,
+    val photoUrl: String? = null,
+    val localPhotoUri: Uri? = null
 )
 
+data class PastPresidentItem(
+    val year: String,
+    val name: String,
+    val designation: String,
+    val achievements: String,
+    val phone: String
+)
+
+/**
+ * LGB & Past Presidents Management — 100% Parity with iOS LgbAndPstManagementView.swift
+ * - Dedicated white header bar with circular Back button
+ * - Tab 0: Board Directory (remote + local photo avatars, email display, 1-tap Call, WhatsApp & Edit sheet)
+ * - Tab 1: Past Presidents Roll of Honor (5 Past Presidents 2026-2022 with amber year badges, awards & 1-tap Call)
+ * - Tab 2: Grant Officer Access (all 6 executive roles: SECRETARY, TREASURER, VP_MGMT, VP_COMM, VP_IND, VP_INTL)
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LgbAndPstManagementScreen(
     token: String,
     chapterName: String,
     presidentName: String,
-    baseUrl: String = "https://lead.sriddha.com"
+    onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    val logoGenerator = remember { JciLogoGenerator(context) }
+    var selectedTab by remember { mutableStateOf(0) } // 0: Board Directory, 1: Past Presidents, 2: Grant Access
 
-    // 0: Directory, 1: Grant Access, 2: Official Logo Generator (logo.jciath.be replica)
-    var selectedTab by remember { mutableStateOf(0) }
-
-    // Form inputs for creating credentials
-    var newMemberName by remember { mutableStateOf("") }
-    var newMemberEmail by remember { mutableStateOf("") }
-    var newMemberPassword by remember { mutableStateOf("") }
-    var newMemberPhone by remember { mutableStateOf("") }
-    var newMemberRole by remember { mutableStateOf("SECRETARY") }
-    var isSubmitting by remember { mutableStateOf(false) }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
-    var isError by remember { mutableStateOf(false) }
-
-    // Logo Generator State - Replica of logo.jciath.be
-    val initialCleanName = remember(chapterName) {
-        chapterName.replace("JCI", "", ignoreCase = true).trim()
-    }
-    var line1 by remember { mutableStateOf(if (initialCleanName.isBlank()) "Exemple" else initialCleanName) }
-    var line2 by remember { mutableStateOf("") }
-
-    // 7 visual cases from logo.jciath.be
-    val logoCases = remember { JciLogoGenerator.CaseStyle.values() }
-
-    // Executive team list (LGB & PST)
-    val currentTeam = remember {
+    val officers = remember(presidentName) {
         mutableStateListOf(
-            TeamMemberItem("usr_1", "PRESIDENT", presidentName, "president@jcitirupati.com", "+91 98765 43210"),
-            TeamMemberItem("usr_2", "SECRETARY", "JC Secretary 2027", "secretary@jcitirupati.com", "+91 98765 43211"),
-            TeamMemberItem("usr_3", "TREASURER", "JC Treasurer 2027", "treasurer@jcitirupati.com", "+91 98765 43212"),
-            TeamMemberItem("usr_4", "VP MANAGEMENT", "JC Vice President 1", "vp.mgmt@jcitirupati.com", "+91 98765 43213"),
-            TeamMemberItem("usr_5", "VP COMMUNITY", "JC Vice President 2", "vp.comm@jcitirupati.com", "+91 98765 43214"),
-            TeamMemberItem("usr_6", "VP INDIVIDUAL", "JC Vice President 3", "vp.ind@jcitirupati.com", "+91 98765 43215"),
-            TeamMemberItem("usr_7", "VP INTERNATIONAL", "JC Vice President 4", "vp.intl@jcitirupati.com", "+91 98765 43216")
+            LgbOfficerItem("off_1", presidentName.ifBlank { "JC HGF Doraswamy Raju" }, "PRESIDENT", "+91 98765 43210", "president@jcitirupati.com", "/assets/member_kiran.png"),
+            LgbOfficerItem("off_2", "JC Raghavendra Rao", "SECRETARY", "+91 98480 11223", "secretary@jcitirupati.com", null),
+            LgbOfficerItem("off_3", "JC Kiran Kumar", "TREASURER", "+91 98480 22334", "treasurer@jcitirupati.com", "/assets/member_kiran.png"),
+            LgbOfficerItem("off_4", "JC Priya Sharma", "VP_MGMT", "+91 98480 33445", "vpmgmt@jcitirupati.com", null),
+            LgbOfficerItem("off_5", "JC Vikram Verma", "VP_COMM", "+91 98480 44556", "vpcomm@jcitirupati.com", null),
+            LgbOfficerItem("off_6", "JC Sneha Patel", "VP_IND", "+91 98480 55667", "vpind@jcitirupati.com", null),
+            LgbOfficerItem("off_7", "JC Arjun Reddy", "VP_INTL", "+91 98480 66778", "vpintl@jcitirupati.com", null)
         )
     }
 
-    // Modal BottomSheet State for Officer Details (Edit, Update, Delete)
-    var selectedMemberForSheet by remember { mutableStateOf<TeamMemberItem?>(null) }
-    var showMemberBottomSheet by remember { mutableStateOf(false) }
-
-    // Temporary editing state for bottom sheet
-    var editName by remember { mutableStateOf("") }
-    var editRole by remember { mutableStateOf("") }
-    var editEmail by remember { mutableStateOf("") }
-    var editPhone by remember { mutableStateOf("") }
-    var editPhotoUri by remember { mutableStateOf<Uri?>(null) }
-
-    val sheetPhotoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            editPhotoUri = uri
-            Toast.makeText(context, "Photo selected!", Toast.LENGTH_SHORT).show()
-        }
+    val pastPresidents = remember {
+        listOf(
+            PastPresidentItem("2026", "JC Sen. Ramesh Babu", "Immediate Past President (IPP)", "National Best LO & 100% Efficiency Gold Star", "+91 98481 10026"),
+            PastPresidentItem("2025", "JC HGF Lakshmi Narayana", "Past President 2025", "Zone Outstanding Community Impact Award", "+91 98481 10025"),
+            PastPresidentItem("2024", "JC Sen. Srinivasulu Naidu", "Past President 2024", "Highest Membership Growth in Zone XXVI", "+91 98481 10024"),
+            PastPresidentItem("2023", "JC HGF Anitha Kumari", "Past President 2023", "Best Business & Women Empowerment LO", "+91 98481 10023"),
+            PastPresidentItem("2022", "JC Sen. Venkateswara Rao", "Past President 2022", "Golden Jubilee Charter Excellence Award", "+91 98481 10022")
+        )
     }
 
-    // Modal Bottom Sheet Implementation
-    if (showMemberBottomSheet && selectedMemberForSheet != null) {
-        val member = selectedMemberForSheet!!
-        ModalBottomSheet(
-            onDismissRequest = { showMemberBottomSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Color.White,
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Officer Profile Details",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF0F172A)
-                        )
-                        Text(
-                            text = "View, edit or remove member from Chapter LGB / PST",
-                            fontSize = 11.sp,
-                            color = Color(0xFF64748B)
-                        )
-                    }
+    var editingOfficer by remember { mutableStateOf<LgbOfficerItem?>(null) }
 
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFE0F2FE)
-                    ) {
-                        Text(
-                            text = editRole,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF0369A1),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                Divider(color = Color(0xFFF1F5F9))
-
-                // Avatar / Photo Picker
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFF8FAFC), RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFE2E8F0))
-                            .clickable { sheetPhotoPicker.launch("image/*") }
-                            .border(2.dp, Color(0xFF0097D8), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (editPhotoUri != null) {
-                            AsyncImage(
-                                model = editPhotoUri,
-                                contentDescription = "Officer Photo",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Text("📷", fontSize = 24.sp)
-                        }
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Officer Photograph", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF0F172A))
-                        Text("High-res portrait for flyers & invitations", fontSize = 11.sp, color = Color(0xFF64748B))
-                    }
-
-                    OutlinedButton(
-                        onClick = { sheetPhotoPicker.launch("image/*") },
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Text(if (editPhotoUri != null) "Change" else "Upload", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                // Edit Fields
-                OutlinedTextField(
-                    value = editName,
-                    onValueChange = { editName = it },
-                    label = { Text("Full Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                )
-
-                OutlinedTextField(
-                    value = editPhone,
-                    onValueChange = { editPhone = it },
-                    label = { Text("Phone / WhatsApp Number") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                )
-
-                OutlinedTextField(
-                    value = editEmail,
-                    onValueChange = { editEmail = it },
-                    label = { Text("Login Email Address") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                )
-
-                OutlinedTextField(
-                    value = editRole,
-                    onValueChange = { editRole = it },
-                    label = { Text("Designation / Role") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Action Buttons: Update / Save & Delete
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    // Delete Button (Disabled for President)
-                    if (member.role != "PRESIDENT") {
-                        Button(
-                            onClick = {
-                                currentTeam.removeAll { it.id == member.id }
-                                showMemberBottomSheet = false
-                                Toast.makeText(context, "Removed ${member.name} from board", Toast.LENGTH_SHORT).show()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFEE2E2)),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f).height(48.dp)
-                        ) {
-                            Text("🗑️ Delete", color = Color(0xFFDC2626), fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    // Save / Update Button
-                    Button(
-                        onClick = {
-                            val idx = currentTeam.indexOfFirst { it.id == member.id }
-                            if (idx != -1) {
-                                currentTeam[idx] = member.copy(
-                                    name = editName.trim(),
-                                    phone = editPhone.trim(),
-                                    email = editEmail.trim(),
-                                    role = editRole.trim(),
-                                    photoUri = editPhotoUri
-                                )
-                                showMemberBottomSheet = false
-                                Toast.makeText(context, "✓ Details updated successfully!", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(if (member.role != "PRESIDENT") 1.8f else 1f).height(48.dp)
-                    ) {
-                        Text("Save & Update Officer", fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-            }
-        }
-    }
+    // Grant Officer Access form state (All 6 executive roles matching iOS!)
+    val grantRoles = listOf("SECRETARY", "TREASURER", "VP_MGMT", "VP_COMM", "VP_IND", "VP_INTL")
+    var newOfficerName by remember { mutableStateOf("") }
+    var newOfficerEmail by remember { mutableStateOf("") }
+    var newOfficerPhone by remember { mutableStateOf("") }
+    var newOfficerRole by remember { mutableStateOf("SECRETARY") }
+    var roleDropdownOpen by remember { mutableStateOf(false) }
+    var statusBanner by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(Color(0xFFF6F8FC))
     ) {
-
-        // Header Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF091322)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-        ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Text(
-                    text = "🏛️ PST & LGB Management Suite",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color.White
-                )
-                Text(
-                    text = "$chapterName • Year 2027 Executive Board",
-                    fontSize = 12.sp,
-                    color = Color(0xFF94A3B8)
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Navigation Pills
-                ScrollableTabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = Color.Transparent,
-                    contentColor = Color(0xFF0097D8),
-                    edgePadding = 0.dp,
-                    indicator = {},
-                    divider = {}
+        // White Header Bar with circular Back button
+        Surface(color = Color.White, shadowElevation = 2.dp) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    listOf(
-                        "👥 PST & LGB Directory",
-                        "🔑 Grant Access",
-                        "🎨 Logo Generator"
-                    ).forEachIndexed { idx, label ->
-                        val isSelected = selectedTab == idx
-                        Tab(
-                            selected = isSelected,
-                            onClick = { selectedTab = idx },
-                            modifier = Modifier.padding(end = 8.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (isSelected) Color(0xFF0097D8) else Color(0xFF1E293B),
-                                modifier = Modifier.padding(vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = label,
-                                    color = if (isSelected) Color.White else Color(0xFFCBD5E1),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                )
-                            }
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xFFF1F5F9),
+                        modifier = Modifier.size(38.dp).clickable { onBack() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF0F172A), modifier = Modifier.size(20.dp))
                         }
                     }
+                    Column {
+                        Text("LGB & Past Presidents", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                        Text("Executive Board Roster & Roll of Honor • $chapterName", fontSize = 11.sp, color = Color(0xFF64748B))
+                    }
+                }
+
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = Color.White,
+                    contentColor = JciColors.RoyalBlue
+                ) {
+                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Board Roster", fontSize = 12.sp, fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Medium) })
+                    Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("Past Presidents", fontSize = 12.sp, fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Medium) })
+                    Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("Grant Access", fontSize = 12.sp, fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Medium) })
                 }
             }
         }
 
-        // TAB 0: Board Directory with 1-Tap Bottom Sheet Inspector
-        if (selectedTab == 0) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "EXECUTIVE DIRECTORY (${currentTeam.size}) • TAP MEMBER TO EDIT OR DELETE",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF64748B)
-                )
-
-                currentTeam.forEach { member ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedMemberForSheet = member
-                                editName = member.name
-                                editRole = member.role
-                                editEmail = member.email
-                                editPhone = member.phone
-                                editPhotoUri = member.photoUri
-                                showMemberBottomSheet = true
-                            },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            when (selectedTab) {
+                0 -> {
+                    // BOARD DIRECTORY with 1-tap Call, WhatsApp, Email & Remote Photo
+                    officers.forEach { officer ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                            elevation = CardDefaults.cardElevation(1.dp)
                         ) {
                             Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.weight(1f)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                // Avatar Photo
                                 Box(
                                     modifier = Modifier
-                                        .size(52.dp)
+                                        .size(48.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFFE2E8F0)),
+                                        .background(Color(0xFFE0F2FE))
+                                        .border(2.dp, JciColors.SkyBlue, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    if (member.photoUri != null) {
-                                        AsyncImage(
-                                            model = member.photoUri,
-                                            contentDescription = member.name,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    } else {
-                                        Text(
-                                            text = member.name.firstOrNull()?.toString() ?: "O",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 20.sp,
-                                            color = Color(0xFF0097D8)
-                                        )
+                                    val resolvedPhoto = ApiClient.resolveUrl(officer.photoUrl)
+                                    when {
+                                        officer.localPhotoUri != null -> AsyncImage(model = officer.localPhotoUri, contentDescription = officer.name, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                                        resolvedPhoto != null -> AsyncImage(model = resolvedPhoto, contentDescription = officer.name, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                                        else -> Text(officer.name.take(1).uppercase(), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = JciColors.RoyalBlue)
                                     }
                                 }
 
-                                Column {
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = Color(0xFFE0F2FE),
-                                        modifier = Modifier.padding(bottom = 3.dp)
-                                    ) {
-                                        Text(
-                                            member.role,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFF0369A1),
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Surface(color = Color(0xFFE0F2FE), shape = RoundedCornerShape(4.dp)) {
+                                        Text(officer.role, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0369A1), modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                                     }
-                                    Text(member.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
-                                    Text(member.phone, fontSize = 11.sp, color = Color(0xFF64748B))
+                                    Text(officer.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+                                    Text("${officer.phone} • ${officer.email}", fontSize = 11.sp, color = Color(0xFF64748B))
                                 }
-                            }
 
-                            // View / Edit indicator arrow
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = Color(0xFFF1F5F9)
-                            ) {
-                                Text(
-                                    text = "Edit ⚙️",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0284C7),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Surface(shape = CircleShape, color = Color(0xFFE0F2FE), modifier = Modifier.size(34.dp).clickable {
+                                        runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${officer.phone}"))) }
+                                    }) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Default.Call, contentDescription = "Call", tint = Color(0xFF0284C7), modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Surface(shape = CircleShape, color = Color(0xFFDCFCE7), modifier = Modifier.size(34.dp).clickable {
+                                        AndroidShareManager.openWhatsAppChat(context, officer.phone, "Hello ${officer.name}! Connecting from $chapterName LGB Board.")
+                                    }) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("💬", fontSize = 15.sp)
+                                        }
+                                    }
+                                    Surface(shape = CircleShape, color = Color(0xFFF1F5F9), modifier = Modifier.size(34.dp).clickable {
+                                        editingOfficer = officer
+                                    }) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color(0xFF475569), modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            }
-        }
 
-        // TAB 1: Grant Access / Create Login Credentials for PST
-        if (selectedTab == 1) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Text("🔑 Create Login Credentials for PST", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
-                    Text("Generate credentials for your Chapter Secretary or Treasurer to access templates and post on WhatsApp.", fontSize = 12.sp, color = Color(0xFF64748B), modifier = Modifier.padding(bottom = 14.dp))
-
-                    OutlinedTextField(
-                        value = newMemberName,
-                        onValueChange = { newMemberName = it },
-                        label = { Text("Member Full Name") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = newMemberEmail,
-                        onValueChange = { newMemberEmail = it },
-                        label = { Text("Login Email Address") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = newMemberPassword,
-                        onValueChange = { newMemberPassword = it },
-                        label = { Text("Assign Password") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = newMemberPhone,
-                        onValueChange = { newMemberPhone = it },
-                        label = { Text("Mobile Number") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text("SELECT ROLE DESIGNATION", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF475569))
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        listOf("SECRETARY", "TREASURER").forEach { r ->
-                            val isSel = newMemberRole == r
-                            Button(
-                                onClick = { newMemberRole = r },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isSel) Color(0xFF0097D8) else Color(0xFFF1F5F9)
-                                ),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(r, color = if (isSel) Color.White else Color(0xFF475569), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    if (statusMessage != null) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isError) Color(0xFFFEE2E2) else Color(0xFFDCFCE7),
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                1 -> {
+                    // PAST PRESIDENTS ROLL OF HONOR (Matches iOS LgbAndPstManagementView Tab 1)
+                    Text("PAST PRESIDENTS ROLL OF HONOR", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF64748B))
+                    pastPresidents.forEach { pp ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                            elevation = CardDefaults.cardElevation(2.dp)
                         ) {
-                            Text(
-                                text = statusMessage!!,
-                                color = if (isError) Color(0xFFDC2626) else Color(0xFF166534),
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(10.dp)
-                            )
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(color = Color(0xFFFEF3C7), shape = RoundedCornerShape(20.dp)) {
+                                        Text("YEAR ${pp.year}", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB45309), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${pp.phone}"))) }
+                                        },
+                                        shape = RoundedCornerShape(20.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        modifier = Modifier.height(32.dp)
+                                    ) {
+                                        Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(14.dp), tint = JciColors.RoyalBlue)
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Contact", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = JciColors.RoyalBlue)
+                                    }
+                                }
+                                Text(pp.name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                                Text(pp.designation, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = JciColors.RoyalBlue)
+                                Surface(color = Color(0xFFFFFBEB), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text("🏆", fontSize = 16.sp)
+                                        Text(pp.achievements, fontSize = 12.sp, color = Color(0xFF78350F), fontWeight = FontWeight.Medium)
+                                    }
+                                }
+                            }
                         }
                     }
-
-                    Button(
-                        onClick = {
-                            if (newMemberName.isBlank() || newMemberEmail.isBlank() || newMemberPassword.isBlank()) {
-                                statusMessage = "Please complete all required fields"
-                                isError = true
-                                return@Button
-                            }
-                            currentTeam.add(
-                                TeamMemberItem(
-                                    id = "usr_${System.currentTimeMillis()}",
-                                    role = newMemberRole,
-                                    name = newMemberName,
-                                    email = newMemberEmail,
-                                    phone = newMemberPhone
-                                )
-                            )
-                            isError = false
-                            statusMessage = "✓ Successfully generated $newMemberRole account credentials!"
-                            newMemberName = ""
-                            newMemberEmail = ""
-                            newMemberPassword = ""
-                            newMemberPhone = ""
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        enabled = !isSubmitting
-                    ) {
-                        Text("Create & Dispatch Credentials", fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-
-        // TAB 2: Exact replica of https://logo.jciath.be/
-        if (selectedTab == 2) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                // Header & Inputs (Centered Line 1 and optional Line 2)
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "JCI - Logo generator",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF130F2D)
-                        )
-                        Text(
-                            text = "Standard corporate-identity chapter brand lockups (replica of logo.jciath.be)",
-                            fontSize = 11.sp,
-                            color = Color(0xFF64748B),
-                            modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
-                        )
-
-                        // Line 1 input (Auto-scaled, centered)
-                        OutlinedTextField(
-                            value = line1,
-                            onValueChange = { line1 = it },
-                            label = { Text("Line 1 (e.g. Ath or Tirupati)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // Line 2 input (Shown when line 1 exists, allows 2-line lockup)
-                        OutlinedTextField(
-                            value = line2,
-                            onValueChange = { line2 = it },
-                            label = { Text("Line 2 (Optional, e.g. Pays Vert)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                    }
                 }
 
-                // Cases Grid (Exact replicas of all 7 cases on logo.jciath.be)
-                Text(
-                    text = "AVAILABLE CASES & FORMATS",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF64748B)
-                )
-
-                logoCases.forEach { caseStyle ->
-                    val logoBmp = remember(line1, line2, caseStyle) {
-                        logoGenerator.renderLogoBitmap(line1, line2, caseStyle)
-                    }
-
+                2 -> {
+                    // GRANT OFFICER ACCESS (All 6 executive roles matching iOS)
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = caseStyle.title,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F172A),
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Grant Executive Portal Access", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
+                            Text("Provision login access for Secretary, Treasurer & all 4 Vice Presidents.", fontSize = 12.sp, color = Color(0xFF64748B))
 
-                            // Logo preview box with correct background
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(if (caseStyle.isSocial) 180.dp else 120.dp)
-                                    .background(
-                                        Color(caseStyle.bgType.hexColor),
-                                        RoundedCornerShape(8.dp)
-                                    )
-                                    .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    bitmap = logoBmp.asImageBitmap(),
-                                    contentDescription = caseStyle.title,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(8.dp)
+                            ExposedDropdownMenuBox(expanded = roleDropdownOpen, onExpandedChange = { roleDropdownOpen = it }) {
+                                OutlinedTextField(
+                                    value = newOfficerRole,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Executive Role") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleDropdownOpen) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
                                 )
+                                ExposedDropdownMenu(expanded = roleDropdownOpen, onDismissRequest = { roleDropdownOpen = false }) {
+                                    grantRoles.forEach { r ->
+                                        DropdownMenuItem(text = { Text(r) }, onClick = { newOfficerRole = r; roleDropdownOpen = false })
+                                    }
+                                }
                             }
 
-                            Spacer(modifier = Modifier.height(10.dp))
+                            OutlinedTextField(value = newOfficerName, onValueChange = { newOfficerName = it }, label = { Text("Officer Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                            OutlinedTextField(value = newOfficerEmail, onValueChange = { newOfficerEmail = it }, label = { Text("Official Email *") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                            OutlinedTextField(value = newOfficerPhone, onValueChange = { newOfficerPhone = it }, label = { Text("Mobile Number *") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
 
-                            // Action buttons: PNG, JPG, Vector SVG (or Social Media)
-                            if (caseStyle.isSocial) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            statusBanner?.let { (ok, msg) ->
+                                Surface(
+                                    color = if (ok) Color(0xFFECFDF5) else Color(0xFFFEE2E2),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Button(
-                                        onClick = {
-                                            val file = logoGenerator.saveBitmap(logoBmp, "JCI_${line1}_Social.jpg", Bitmap.CompressFormat.JPEG)
-                                            val caption = "🏛️ Official JCI Social Media Avatar for *$line1*"
-                                            AndroidShareManager.shareToWhatsApp(context, file, caption, "image/jpeg")
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f).height(40.dp)
-                                    ) {
-                                        Text("💬 WhatsApp", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-
-                                    Button(
-                                        onClick = {
-                                            AndroidShareManager.saveBitmapToGallery(
-                                                context,
-                                                logoBmp,
-                                                "JCI_${line1}_Social.jpg",
-                                                Bitmap.CompressFormat.JPEG
-                                            )
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D7)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f).height(40.dp)
-                                    ) {
-                                        Text("⬇️ Save JPG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
+                                    Text(msg, color = if (ok) Color(0xFF065F46) else Color(0xFFDC2626), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(10.dp))
                                 }
-                            } else {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    // PNG Button
-                                    Button(
-                                        onClick = {
-                                            AndroidShareManager.saveBitmapToGallery(
-                                                context,
-                                                logoBmp,
-                                                "JCI_${line1}_${caseStyle.name}.png",
-                                                Bitmap.CompressFormat.PNG
+                            }
+
+                            Button(
+                                onClick = {
+                                    if (newOfficerName.isBlank() || newOfficerEmail.isBlank()) {
+                                        statusBanner = false to "Please enter Officer Name and Email."
+                                    } else {
+                                        val createdName = newOfficerName.trim()
+                                        officers.add(
+                                            LgbOfficerItem(
+                                                id = "off_${UUID.randomUUID().toString().take(6)}",
+                                                name = createdName,
+                                                role = newOfficerRole,
+                                                phone = newOfficerPhone.trim().ifBlank { "+91 98765 00000" },
+                                                email = newOfficerEmail.trim()
                                             )
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D7)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f).height(40.dp)
-                                    ) {
-                                        Text("PNG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        )
+                                        statusBanner = true to "✅ Portal access granted for $createdName ($newOfficerRole)"
+                                        newOfficerName = ""
+                                        newOfficerEmail = ""
+                                        newOfficerPhone = ""
                                     }
-
-                                    // JPG Button
-                                    Button(
-                                        onClick = {
-                                            AndroidShareManager.saveBitmapToGallery(
-                                                context,
-                                                logoBmp,
-                                                "JCI_${line1}_${caseStyle.name}.jpg",
-                                                Bitmap.CompressFormat.JPEG
-                                            )
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF334155)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f).height(40.dp)
-                                    ) {
-                                        Text("JPG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-
-                                    // Vector File (SVG) Button
-                                    Button(
-                                        onClick = {
-                                            coroutineScope.launch {
-                                                val svgString = logoGenerator.fetchVectorSvg(line1, line2)
-                                                AndroidShareManager.saveSvgToDownloads(
-                                                    context,
-                                                    svgString,
-                                                    "JCI_${line1}_Vector.svg"
-                                                )
-                                            }
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF091322)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1.2f).height(40.dp)
-                                    ) {
-                                        Text("Vector SVG", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-
-                                    // WhatsApp Share
-                                    IconButton(
-                                        onClick = {
-                                            val file = logoGenerator.saveBitmap(logoBmp, "JCI_${line1}_${caseStyle.name}.png")
-                                            val caption = "🏛️ Official JCI Logo (*${caseStyle.title}*) for *$line1*"
-                                            AndroidShareManager.shareToWhatsApp(context, file, caption, "image/png")
-                                        },
-                                        modifier = Modifier.size(40.dp)
-                                    ) {
-                                        Text("💬", fontSize = 18.sp)
-                                    }
-                                }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = JciColors.RoyalBlue)
+                            ) {
+                                Text("Grant Officer Portal Access", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // Officer Edit Bottom Sheet (with Photo Picker & Delete)
+    editingOfficer?.let { off ->
+        var editName by remember(off) { mutableStateOf(off.name) }
+        var editRole by remember(off) { mutableStateOf(off.role) }
+        var editPhone by remember(off) { mutableStateOf(off.phone) }
+        var editEmail by remember(off) { mutableStateOf(off.email) }
+        var editPhotoUri by remember(off) { mutableStateOf(off.localPhotoUri) }
+
+        val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) editPhotoUri = uri
+        }
+
+        ModalBottomSheet(onDismissRequest = { editingOfficer = null }, containerColor = Color.White) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Edit Board Officer", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    if (off.role != "PRESIDENT") {
+                        IconButton(onClick = {
+                            officers.removeAll { it.id == off.id }
+                            editingOfficer = null
+                            Toast.makeText(context, "Removed ${off.name}", Toast.LENGTH_SHORT).show()
+                        }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFFDC2626))
+                        }
+                    }
+                }
+
+                OutlinedButton(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) {
+                    Text(if (editPhotoUri != null) "✓ Photo Selected — Tap to Change" else "📷 Upload Officer Photograph")
+                }
+
+                OutlinedTextField(value = editName, onValueChange = { editName = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = editRole, onValueChange = { editRole = it }, label = { Text("Role") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = editPhone, onValueChange = { editPhone = it }, label = { Text("Phone") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = editEmail, onValueChange = { editEmail = it }, label = { Text("Email") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true, modifier = Modifier.fillMaxWidth())
+
+                Button(
+                    onClick = {
+                        val idx = officers.indexOfFirst { it.id == off.id }
+                        if (idx >= 0) {
+                            officers[idx] = off.copy(name = editName.trim(), role = editRole.trim(), phone = editPhone.trim(), email = editEmail.trim(), localPhotoUri = editPhotoUri)
+                        }
+                        editingOfficer = null
+                        Toast.makeText(context, "Officer updated!", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = JciColors.RoyalBlue)
+                ) {
+                    Text("Save Officer Details", fontWeight = FontWeight.Bold)
                 }
             }
         }

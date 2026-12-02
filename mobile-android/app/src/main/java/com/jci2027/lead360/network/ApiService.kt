@@ -1,10 +1,92 @@
 package com.jci2027.lead360.network
 
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializationContext
+import com.google.gson.JsonDeserializer
+import com.google.gson.JsonElement
 import com.jci2027.lead360.model.TemplatesResponse
 import com.jci2027.lead360.vendor.model.*
 import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
+import java.lang.reflect.Type
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+object ApiClient {
+    const val BASE_URL = "https://lead.sriddha.com"
+
+    private val resilientContactDeserializer = object : JsonDeserializer<SaveContactRequest> {
+        override fun deserialize(
+            json: JsonElement?,
+            typeOfT: Type?,
+            context: JsonDeserializationContext?
+        ): SaveContactRequest {
+            val obj = json?.asJsonObject
+            fun str(key: String, default: String = ""): String {
+                val el = obj?.get(key)
+                return if (el == null || el.isJsonNull) default else runCatching { el.asString }.getOrDefault(default)
+            }
+            fun optStr(key: String): String? {
+                val el = obj?.get(key)
+                return if (el == null || el.isJsonNull) null else runCatching { el.asString }.getOrNull()?.takeIf { it.isNotBlank() }
+            }
+            return SaveContactRequest(
+                id = str("id", "c_${UUID.randomUUID().toString().take(8)}"),
+                name = str("name", "Visitor"),
+                company = str("company", ""),
+                designation = str("designation", ""),
+                phone = str("phone", ""),
+                email = str("email", ""),
+                website = str("website", ""),
+                address = str("address", ""),
+                eventTag = str("eventTag", "Reciprocal QR Exchange"),
+                locationName = str("locationName", ""),
+                city = str("city", ""),
+                notes = str("notes", ""),
+                followUpDate = str("followUpDate", ""),
+                photoUrl = optStr("photoUrl")
+            )
+        }
+    }
+
+    private val gson by lazy {
+        GsonBuilder()
+            .registerTypeAdapter(SaveContactRequest::class.java, resilientContactDeserializer)
+            .create()
+    }
+
+    private val okHttpClient by lazy {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BASIC
+        }
+        OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .connectTimeout(25, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+
+    val service: ApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build()
+            .create(ApiService::class.java)
+    }
+
+    fun resolveUrl(path: String?): String? {
+        if (path.isNullOrBlank()) return null
+        return if (path.startsWith("http://") || path.startsWith("https://")) path
+        else "$BASE_URL${if (path.startsWith("/")) "" else "/"}$path"
+    }
+}
 
 data class LoginRequest(
     val email: String,
@@ -12,18 +94,18 @@ data class LoginRequest(
 )
 
 data class LoginResponse(
-    val success: Boolean,
-    val message: String?,
-    val token: String?,
-    val user: UserDto?
+    val success: Boolean = false,
+    val message: String? = null,
+    val token: String? = null,
+    val user: UserDto? = null
 )
 
 data class UserDto(
-    val id: String?,
-    val name: String?,
-    val email: String?,
-    val role: String?,
-    val chapterName: String?,
+    val id: String? = null,
+    val name: String? = null,
+    val email: String? = null,
+    val role: String? = null,
+    val chapterName: String? = null,
     val phone: String? = null,
     val photoUrl: String? = null,
     val zone: String? = null,
@@ -35,42 +117,42 @@ data class UserDto(
 )
 
 data class UsersListResponse(
-    val success: Boolean,
-    val users: List<UserDto>
+    val success: Boolean = false,
+    val users: List<UserDto> = emptyList()
 )
 
 data class SaveContactRequest(
-    val id: String,
-    val name: String,
-    val company: String,
-    val designation: String,
-    val phone: String,
-    val email: String,
-    val website: String,
-    val address: String,
-    val eventTag: String,
-    val locationName: String,
-    val city: String,
-    val notes: String,
-    val followUpDate: String,
+    val id: String = "c_${UUID.randomUUID().toString().take(8)}",
+    val name: String = "",
+    val company: String = "",
+    val designation: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val website: String = "",
+    val address: String = "",
+    val eventTag: String = "Reciprocal QR Exchange",
+    val locationName: String = "",
+    val city: String = "",
+    val notes: String = "",
+    val followUpDate: String = "",
     val photoUrl: String? = null
 )
 
 data class SaveContactResponse(
-    val success: Boolean,
-    val message: String?,
-    val contact: SaveContactRequest?
+    val success: Boolean = false,
+    val message: String? = null,
+    val contact: SaveContactRequest? = null
 )
 
 data class GetContactsResponse(
-    val success: Boolean,
-    val contacts: List<SaveContactRequest>?
+    val success: Boolean = false,
+    val contacts: List<SaveContactRequest>? = emptyList()
 )
 
 data class UploadImageResponse(
-    val success: Boolean,
-    val fileUrl: String?,
-    val filename: String?
+    val success: Boolean = false,
+    val fileUrl: String? = null,
+    val filename: String? = null
 )
 
 data class UpdateOfficerRequest(
@@ -90,15 +172,62 @@ data class UpdateChapterRequest(
     val logoUrl: String? = null
 )
 
+data class ChapterDetails(
+    val id: String? = null,
+    val name: String? = null,
+    val zone: String? = null,
+    val phone: String? = null,
+    val email: String? = null,
+    val logoUrl: String? = null
+)
+
+data class ChapterDetailsResponse(
+    val success: Boolean = false,
+    val chapter: ChapterDetails? = null
+)
+
+data class CalendarEventDto(
+    val id: String = "",
+    val title: String = "",
+    val category: String? = null,
+    val targetDate: String? = null,
+    val mandatory: Boolean? = null,
+    val description: String? = null,
+    val templateId: String? = null
+)
+
+data class CalendarEventsResponse(
+    val success: Boolean = false,
+    val count: Int? = 0,
+    val events: List<CalendarEventDto>? = emptyList()
+)
+
+data class LeaderDto(
+    val id: String = "",
+    val name: String = "",
+    val role: String? = null,
+    val chapter: String? = null,
+    val zone: String? = null,
+    val phone: String? = null,
+    val email: String? = null,
+    val website: String? = null,
+    val photoUrl: String? = null
+)
+
+data class LeaderProfileResponse(
+    val success: Boolean = false,
+    val leader: LeaderDto? = null
+)
+
 data class GenericSuccessResponse(
-    val success: Boolean,
-    val message: String?
+    val success: Boolean = false,
+    val message: String? = null
 )
 
 data class NotificationItem(
-    val id: String,
-    val title: String,
-    val message: String,
+    val id: String = "",
+    val title: String = "",
+    val message: String = "",
     val type: String? = "order",
     val read: Boolean = false,
     val contactId: String? = null,
@@ -108,8 +237,8 @@ data class NotificationItem(
 )
 
 data class NotificationsResponse(
-    val success: Boolean,
-    val notifications: List<NotificationItem>
+    val success: Boolean = false,
+    val notifications: List<NotificationItem> = emptyList()
 )
 
 interface ApiService {
@@ -122,6 +251,16 @@ interface ApiService {
     suspend fun getTemplates(
         @Header("Authorization") token: String
     ): Response<TemplatesResponse>
+
+    @GET("/api/templates/calendar/events")
+    suspend fun getCalendarEvents(
+        @Header("Authorization") token: String
+    ): Response<CalendarEventsResponse>
+
+    @GET("/api/card/profile/{userId}")
+    suspend fun getLeaderProfile(
+        @Path("userId") userId: String
+    ): Response<LeaderProfileResponse>
 
     @POST("/api/contacts")
     suspend fun saveContact(
@@ -138,6 +277,7 @@ interface ApiService {
 
     @DELETE("/api/contacts/{id}")
     suspend fun deleteContact(
+        @Header("Authorization") token: String,
         @Path("id") id: String
     ): Response<GenericSuccessResponse>
 
@@ -149,7 +289,9 @@ interface ApiService {
     @Multipart
     @POST("/api/upload")
     suspend fun uploadImage(
-        @Part image: MultipartBody.Part
+        @Header("Authorization") token: String,
+        @Part image: MultipartBody.Part,
+        @Query("type") type: String = "avatar"
     ): Response<UploadImageResponse>
 
     @POST("/api/users/officer-details")
@@ -157,6 +299,11 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Body request: UpdateOfficerRequest
     ): Response<GenericSuccessResponse>
+
+    @GET("/api/users/chapter-details")
+    suspend fun fetchChapterDetails(
+        @Header("Authorization") token: String
+    ): Response<ChapterDetailsResponse>
 
     @POST("/api/users/chapter-details")
     suspend fun updateChapterDetails(
@@ -258,6 +405,13 @@ interface ApiService {
         @Body member: MemberDto
     ): Response<GenericSuccessResponse>
 
+    @PUT("/api/members/{id}")
+    suspend fun updateMemberLocation(
+        @Header("Authorization") token: String,
+        @Path("id") id: String,
+        @Body locationPayload: Map<String, @JvmSuppressWildcards Any>
+    ): Response<GenericSuccessResponse>
+
     @POST("/api/members/{id}/approve")
     suspend fun approveMember(
         @Header("Authorization") token: String,
@@ -272,14 +426,14 @@ interface ApiService {
 }
 
 data class MemberDto(
-    val id: String,
-    val name: String,
-    val phone: String,
+    val id: String = "",
+    val name: String = "",
+    val phone: String = "",
     val email: String? = "",
-    val role: String? = "Member",
+    val role: String? = "Active Member",
     val membershipType: String? = "Active Member",
     val joinYear: String? = "2027",
-    val bloodGroup: String? = "O+",
+    val bloodGroup: String? = null,
     val dob: String? = "",
     val anniversaryDate: String? = "",
     val chapterName: String? = "",
@@ -295,28 +449,30 @@ data class MemberDto(
     val services: String? = "",
     val status: String? = "Active",
     val photoUrl: String? = null,
-    val lat: Double? = 13.6288,
-    val lng: Double? = 79.4192,
+    val lat: Double? = null,
+    val lng: Double? = null,
     val spouseName: String? = "",
     val daysUntil: Int? = 0,
-    val celebrationType: String? = ""
+    val celebrationType: String? = "",
+    val isLocationSharingEnabled: Boolean? = null,
+    val lastLocationUpdated: String? = null
 )
 
 data class CelebrationsData(
-    val todayCount: Int,
-    val todayBirthdays: List<MemberDto>,
-    val todayAnniversaries: List<MemberDto>,
-    val upcomingBirthdays: List<MemberDto>,
-    val upcomingAnniversaries: List<MemberDto>
+    val todayCount: Int = 0,
+    val todayBirthdays: List<MemberDto> = emptyList(),
+    val todayAnniversaries: List<MemberDto> = emptyList(),
+    val upcomingBirthdays: List<MemberDto> = emptyList(),
+    val upcomingAnniversaries: List<MemberDto> = emptyList()
 )
 
 data class CelebrationsResponse(
-    val success: Boolean,
-    val data: CelebrationsData
+    val success: Boolean = false,
+    val data: CelebrationsData = CelebrationsData()
 )
 
 data class MembersResponse(
-    val success: Boolean,
-    val count: Int,
-    val members: List<MemberDto>
+    val success: Boolean = false,
+    val count: Int = 0,
+    val members: List<MemberDto> = emptyList()
 )
