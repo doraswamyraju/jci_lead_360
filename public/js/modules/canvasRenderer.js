@@ -46,8 +46,27 @@ export class CanvasRenderer {
       this.ctx.fillRect(0, 0, width, height);
     }
 
-    // 2. Iterate through each configured layer/zone
-    for (const layer of (template.layers || [])) {
+    // 2. Iterate through each configured layer/zone (or draw smart fallback overlay if zero layers)
+    const layers = template.layers || [];
+    if (layers.length === 0) {
+      const scrim = this.ctx.createLinearGradient(0, height * 0.52, 0, height);
+      scrim.addColorStop(0, 'rgba(15,24,46,0)');
+      scrim.addColorStop(1, 'rgba(15,24,46,0.9)');
+      this.ctx.fillStyle = scrim;
+      this.ctx.fillRect(0, height * 0.52, width, height * 0.48);
+
+      const titleText = values.event_title || values.eventTitle || template.title || '';
+      const dtText = values.event_date_time || values.dateTime || '';
+      const venueText = values.event_venue || values.venue || '';
+      const presText = values.president_name || values.presidentName || '';
+      if (titleText) this.drawText(titleText, 64, height - 300, width - 128, 90, { fontSize: 38, fontWeight: '800', color: '#FFFFFF', hasShadow: true });
+      if (dtText) this.drawText(`📅 ${dtText}`, 64, height - 200, width - 128, 50, { fontSize: 24, fontWeight: '700', color: '#BAE6FD', hasShadow: true });
+      if (venueText) this.drawText(`📍 ${venueText}`, 64, height - 150, width - 128, 50, { fontSize: 22, fontWeight: '600', color: '#E2E8F0', hasShadow: true });
+      if (presText) this.drawText(presText, 64, height - 88, width - 128, 45, { fontSize: 24, fontWeight: '800', color: '#38BDF8', hasShadow: true });
+      return this.canvas.toDataURL('image/png', 1.0);
+    }
+
+    for (const layer of layers) {
       const x = (layer.x / (template.dimensions?.width || 1080)) * width;
       const y = (layer.y / (template.dimensions?.height || 1080)) * height;
       const w = (layer.width / (template.dimensions?.width || 1080)) * width;
@@ -111,9 +130,10 @@ export class CanvasRenderer {
           }
           break;
 
-        case 'president_name':
-          if (values.presidentName) {
-            this.drawText(values.presidentName, x, y, w, h, {
+        case 'president_name': {
+          const val = values.president_name || values.presidentName;
+          if (val) {
+            this.drawText(val, x, y, w, h, {
               fontSize: layer.fontSize || Math.max(18, Math.round(w * 0.07)),
               fontWeight,
               fontStyle,
@@ -126,10 +146,12 @@ export class CanvasRenderer {
             });
           }
           break;
+        }
 
-        case 'event_date_time':
-          if (values.dateTime) {
-            this.drawText(values.dateTime ? (values.dateTime.includes('📅') ? values.dateTime : `📅 ${values.dateTime}`) : '', x, y, w, h, {
+        case 'event_date_time': {
+          const val = values.event_date_time || values.dateTime;
+          if (val) {
+            this.drawText(val.includes('📅') ? val : `📅 ${val}`, x, y, w, h, {
               fontSize: layer.fontSize || Math.max(16, Math.round(w * 0.05)),
               fontWeight,
               fontStyle,
@@ -142,10 +164,12 @@ export class CanvasRenderer {
             });
           }
           break;
+        }
 
-        case 'event_venue':
-          if (values.venue) {
-            this.drawText(values.venue ? (values.venue.includes('📍') ? values.venue : `📍 ${values.venue}`) : '', x, y, w, h, {
+        case 'event_venue': {
+          const val = values.event_venue || values.venue;
+          if (val) {
+            this.drawText(val.includes('📍') ? val : `📍 ${val}`, x, y, w, h, {
               fontSize: layer.fontSize || Math.max(16, Math.round(w * 0.05)),
               fontWeight,
               fontStyle,
@@ -158,10 +182,12 @@ export class CanvasRenderer {
             });
           }
           break;
+        }
 
-        case 'chief_guest':
-          if (values.chiefGuest) {
-            this.drawText(values.chiefGuest, x, y, w, h, {
+        case 'chief_guest': {
+          const val = values.chief_guest || values.chiefGuest;
+          if (val) {
+            this.drawText(val, x, y, w, h, {
               fontSize: layer.fontSize || Math.max(16, Math.round(w * 0.055)),
               fontWeight,
               color: textColor,
@@ -170,6 +196,7 @@ export class CanvasRenderer {
             });
           }
           break;
+        }
 
         default:
           const textVal = values[layer.type] || layer.label || '';

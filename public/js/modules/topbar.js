@@ -1,33 +1,62 @@
+import { escapeHtml, resolveAssetUrl } from './authService.js';
+
 /**
  * Standalone Topbar Component
- * Displays system status, domain connection info, search, profile, live audio notification bell, and logout
+ * Displays chapter header, Exchange QR trigger, live notification bell, user avatar/profile, and logout
  */
 
-export function renderTopbar(user, onLogout, onToggleMobileMenu, notificationCenter = null) {
-  const isVendor = user.role === 'VENDOR';
+export function renderTopbar(
+  user,
+  onLogout,
+  onToggleMobileMenu,
+  notificationCenter = null,
+  { onOpenQrExchange, onOpenProfile } = {}
+) {
+  const isLeader = user.role === 'PRESIDENT' || user.role === 'SECRETARY' || user.role === 'TREASURER';
+  const avatarUrl = resolveAssetUrl(user.photoUrl || user.profilePhotoUrl);
 
   const html = `
     <header class="topbar" style="position: relative;">
       <!-- Left: Mobile Toggle & Context Breadcrumb -->
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <button id="btn-mobile-menu" style="background: none; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; display: none;">
+      <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+        <button id="btn-mobile-menu" style="background: #f8fafc; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; display: none; font-size: 16px;">
           ☰
         </button>
-        <div>
-          <div style="font-size: 16px; font-weight: 700; color: var(--dark);">
-            ${user.businessName ? user.businessName : user.chapterName ? user.chapterName : 'JCI LEAD360 Master Portal'}
+        <div style="min-width: 0;">
+          <div style="font-size: 16px; font-weight: 800; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            ${escapeHtml(user.businessName || user.chapterName || 'JCI LEAD360 Master Portal')}
           </div>
           <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-            <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span>
-            <span>Hostinger VPS Live</span>
-            <span>•</span>
-            <span style="color: var(--primary); font-weight: 500;">lead.sriddha.com</span>
+            <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #36BBA6;"></span>
+            <span>JCI 2027 Command Suite</span>
+            <span class="hide-sm">•</span>
+            <span class="hide-sm" style="color: var(--primary); font-weight: 600;">${escapeHtml(user.zone || 'Zone XXVI')}</span>
           </div>
         </div>
       </div>
 
-      <!-- Right: Notification Bell, User Profile & Actions -->
-      <div style="display: flex; align-items: center; gap: 14px;">
+      <!-- Right: Exchange QR, Notification Bell, User Profile & Logout -->
+      <div style="display: flex; align-items: center; gap: 10px;">
+        ${isLeader ? `
+          <button id="btn-topbar-qr" style="
+            background: linear-gradient(90deg, #005BAA 0%, #0097D8 100%);
+            border: none;
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 91, 170, 0.25);
+          " title="Instant Reciprocal QR Exchange">
+            <span>📱</span>
+            <span>Exchange QR</span>
+          </button>
+        ` : ''}
+
         <!-- Notification Center Bell Icon -->
         <div style="position: relative;">
           <button id="btn-topbar-bell" style="
@@ -69,10 +98,11 @@ export function renderTopbar(user, onLogout, onToggleMobileMenu, notificationCen
             right: 0;
             top: 48px;
             width: 340px;
+            max-width: 90vw;
             background: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.16);
             display: none;
             flex-direction: column;
             z-index: 10000;
@@ -86,17 +116,22 @@ export function renderTopbar(user, onLogout, onToggleMobileMenu, notificationCen
           </div>
         </div>
 
-        <div style="text-align: right;">
-          <div style="font-size: 13px; font-weight: 700; color: var(--dark);">${user.name}</div>
-          <span class="badge ${user.role === 'SUPER_ADMIN' ? 'badge-admin' : user.role === 'PRESIDENT' ? 'badge-president' : user.role === 'VENDOR' ? 'badge-president' : 'badge-sec-treas'}">
-            ${user.role}
-          </span>
-        </div>
+        <button id="btn-topbar-profile" style="background:none; border:none; display:flex; align-items:center; gap:9px; cursor:pointer; text-align:right; padding:4px 6px; border-radius:10px;" title="Profile & Digital Card">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--dark);">${escapeHtml(user.name)}</div>
+            <span class="badge ${user.role === 'SUPER_ADMIN' ? 'badge-admin' : user.role === 'PRESIDENT' ? 'badge-president' : user.role === 'VENDOR' ? 'badge-president' : 'badge-sec-treas'}" style="padding:2px 8px; font-size:9.5px;">
+              ${escapeHtml(user.role)}
+            </span>
+          </div>
+          ${avatarUrl ? `
+            <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(user.name)}" onerror="this.style.display='none'" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #0097D8;" />
+          ` : ''}
+        </button>
 
         <button id="btn-topbar-logout" style="
           background: #f1f5f9;
           border: 1px solid var(--border);
-          padding: 8px 16px;
+          padding: 8px 14px;
           border-radius: 8px;
           font-size: 13px;
           font-weight: 600;
@@ -105,7 +140,6 @@ export function renderTopbar(user, onLogout, onToggleMobileMenu, notificationCen
           display: flex;
           align-items: center;
           gap: 6px;
-          transition: all 0.2s;
         ">
           <span>Logout</span>
         </button>
@@ -126,7 +160,16 @@ export function renderTopbar(user, onLogout, onToggleMobileMenu, notificationCen
         mobileMenuBtn.addEventListener('click', onToggleMobileMenu);
       }
 
-      // Bell dropdown toggle
+      const qrBtn = container.querySelector('#btn-topbar-qr');
+      if (qrBtn && onOpenQrExchange) {
+        qrBtn.addEventListener('click', onOpenQrExchange);
+      }
+
+      const profBtn = container.querySelector('#btn-topbar-profile');
+      if (profBtn && onOpenProfile) {
+        profBtn.addEventListener('click', onOpenProfile);
+      }
+
       const bellBtn = container.querySelector('#btn-topbar-bell');
       const dropdown = container.querySelector('#notif-dropdown-wrapper');
       if (bellBtn && dropdown) {

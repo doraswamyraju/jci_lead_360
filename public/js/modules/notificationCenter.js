@@ -8,6 +8,7 @@
  */
 
 import { soundManager } from './soundManager.js';
+import { escapeHtml } from './authService.js';
 
 export class NotificationCenter {
   constructor(user, onActionNavigate) {
@@ -44,6 +45,12 @@ export class NotificationCenter {
           incoming.forEach(n => {
             if (!this.knownIds.has(n.id) && !n.read) {
               if (n.type === 'order') hasNewOrder = true;
+              else if (n.type === 'qr_exchange' || n.type === 'contact') {
+                soundManager.playOrderChime();
+                this.showToastBanner(escapeHtml(n.title || '📇 New QR Contact!'), escapeHtml(n.message || 'Someone exchanged contact details with you.'));
+              } else if (n.type === 'member_application') {
+                this.showToastBanner(escapeHtml(n.title || '📝 New Member Application'), escapeHtml(n.message || 'Review pending applicant in Members.'));
+              }
             }
           });
         }
@@ -99,17 +106,17 @@ export class NotificationCenter {
         transition: background 0.2s;
       ">
         <div style="font-size: 20px; line-height: 1;">
-          ${n.type === 'order' ? '🛒' : n.type === 'rfq' ? '📬' : '📢'}
+          ${n.type === 'order' ? '🛒' : n.type === 'rfq' ? '📬' : (n.type === 'qr_exchange' || n.type === 'contact') ? '📇' : n.type === 'member_application' ? '📝' : '📢'}
         </div>
         <div style="flex: 1;">
           <div style="font-size: 13px; font-weight: ${n.read ? '600' : '800'}; color: #0f172a; margin-bottom: 2px;">
-            ${n.title}
+            ${escapeHtml(n.title)}
           </div>
           <div style="font-size: 12px; color: #64748b; line-height: 1.4;">
-            ${n.message}
+            ${escapeHtml(n.message)}
           </div>
           <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;">
-            ${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            ${n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
           </div>
         </div>
         ${!n.read ? `<span style="width: 8px; height: 8px; border-radius: 50%; background: #0097D8; margin-top: 4px;"></span>` : ''}
@@ -124,6 +131,8 @@ export class NotificationCenter {
         if (this.onActionNavigate) {
           if (type === 'order') this.onActionNavigate('orders');
           else if (type === 'rfq') this.onActionNavigate('rfqs');
+          else if (type === 'qr_exchange' || type === 'contact') this.onActionNavigate('scancard');
+          else if (type === 'member_application') this.onActionNavigate('members');
         }
         const dropdown = document.getElementById('notif-dropdown-wrapper');
         if (dropdown) dropdown.style.display = 'none';
