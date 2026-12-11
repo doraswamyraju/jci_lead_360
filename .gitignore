@@ -29,9 +29,10 @@ Thumbs.db
 uploads/temp/
 *.psd
 
-# Mobile build caches
+# Mobile build caches & local config
 .gradle/
 *.gradle
+local.properties
 xcuserdata/
 *.xcuserdata
 
