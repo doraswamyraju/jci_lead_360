@@ -3,12 +3,12 @@
 
 > **Project Name**: **JCI LEAD360** (*Digital Support for JCI Leaders*)  
 > **Target Year**: JCI 2027  
-> **Production Domain**: `lead.sriddha.com`  
+> **Production Domain**: `lead.jcitirupatiinnovations.com` *(migrated from `lead.sriddha.com`)*  
 > **Assigned VPS Port**: `5087` (Isolated PM2 / Node service)  
 > **Platforms**: Web Portal, Native Android (Kotlin / Jetpack Compose), Native iOS (Swift / SwiftUI)  
 > **Hosting & Infrastructure**: Hostinger VPS (Ubuntu, Nginx Reverse Proxy, Node.js/PostgreSQL)  
 > **Architecture Principle**: Highly modular, single authentication entry point with role-based routing, standalone isolated components per feature.
-> **Deployment Workflow**: Code pushed from local to GitHub repo (`jci_lead_360`) -> Pulled directly onto Hostinger VPS -> Built and run on port `5087` -> Tested live on `lead.sriddha.com`. No local dev server execution.
+> **Deployment Workflow**: Code pushed from local to GitHub repo (`jci_lead_360`) -> Pulled directly onto Hostinger VPS -> Built and run on port `5087` -> Tested live on `lead.jcitirupatiinnovations.com`. No local dev server execution.
 
 ---
 
@@ -40,6 +40,7 @@ Every feature is built as a self-contained, standalone component in its own file
 | :--- | :--- | :--- | :--- | :--- |
 | **2026-10-17** | **Architecture & VPS Setup** | Configured GitHub remote, Port 5087 binding, firewall specs, isolated Nginx setup, and master tracking report. | **Completed** | Master project report created. |
 | **2026-10-17** | **Hostinger Production Deployment** | Configured Nginx reverse proxy on port 5087, SSL certificate with Certbot on `lead.sriddha.com`, PM2 process isolation. | **Completed** | Live on HTTPS with multi-site protection. |
+| **2026-12-12** | **Domain Cutover (`jcitirupatiinnovations.com`)** | Migrated production domain to `lead.jcitirupatiinnovations.com` with Certbot SSL, `301` redirect from `lead.sriddha.com`, and Firebase Authorized Domains. | **Completed** | Live on HTTPS over `147.93.107.21:5087`. |
 | **2026-10-17** | **Super Admin Web & DB** | Built real-data Super Admin suite: Live DB Stats, User/Chapter Manager, Visual Template Marker with bounding-box canvas, Frame Studio, and Multer file uploads. | **Completed** | Fully wired to live database API. |
 | **2026-10-17** | **Enterprise UI & Navigation Shell** | Built modular dark sidebar with branded logo pill, sticky topbar with VPS status, floating action buttons (FAB), and mobile bottom navigation. | **Completed** | Clean separation into standalone modules. |
 | **2026-10-27** | **Phase 1: Storage & Upload Pipeline Hardening** | Added explicit Multer error catching, directory safety guarantees, and expressive JSON client feedback. | **Completed** | Eliminates unhandled 500 crashes. |

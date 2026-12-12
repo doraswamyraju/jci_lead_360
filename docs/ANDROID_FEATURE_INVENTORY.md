@@ -1,7 +1,7 @@
 # JCI LEAD360 - ANDROID FEATURE INVENTORY & AUDIT
 
 > **Source of Truth**: Android Project (`mobile-android/app/src/main/java/com/jci2027/lead360/`)  
-> **Backend Integration**: Production REST API (`https://lead.sriddha.com`) & Local Backend (`src/server.js`)  
+> **Backend Integration**: Production REST API (`https://lead.jcitirupatiinnovations.com`) & Local Backend (`src/server.js`)  
 > **Date of Audit**: November 2026
 
 ---
@@ -26,7 +26,7 @@ The application serves three distinct user roles with dedicated routing containe
 | 5 | **Scan Card & Rolodex** | `scan_card` | Quick Action / Notification tap | Scan physical business card via Camera, OCR extraction, Deduplication, Cropping, Filter by Event, Search, Add/Edit contact, Export vCard to phone contacts, Delete contact | `GET /api/contacts`<br>`POST /api/contacts`<br>`PUT /api/contacts/{id}`<br>`DELETE /api/contacts/{id}` | Loading, Scanning, Detail sheet, Edit dialog | President | Audited |
 | 6 | **President Flyer Studio** | `flyers` | Bottom Nav #4 / Drawer #5 | Category selector (5 categories), Template picker (4 per category = 20 total), Field customizer (Title, Date, Venue, Chief Guest, Time), Live Preview, Render 300 DPI, WhatsApp 1-tap share, Photo save | `GET /api/templates` | Category tabs, Customizer, Render preview | President | Audited |
 | 7 | **Vendor Store (Client)** | `store` | Bottom Nav #5 / Drawer #6 | Browse catalog items, Category chips, Search catalog, Request Quote / Order dialog, Quantity selector, Chapter delivery notes | `GET /api/vendor/catalog`<br>`POST /api/vendor/orders` | Loading, Grid view, Order modal | President | Audited |
-| 8 | **LO Website Portal Builder** | `website_portal` | Quick Action / Drawer #7 | Live website preview (`lead.sriddha.com/lo/:chapterId`), Edit banner, Edit leader message, Toggle public sections, Copy portal link, Open in Browser | Web view / API preview | Active preview, Editable fields | President | Audited |
+| 8 | **LO Website Portal Builder** | `website_portal` | Quick Action / Drawer #7 | Live website preview (`lead.jcitirupatiinnovations.com/lo/:chapterId`), Edit banner, Edit leader message, Toggle public sections, Copy portal link, Open in Browser | Web view / API preview | Active preview, Editable fields | President | Audited |
 | 9 | **JCI Resources Hub** | `resources` | Quick Action / Drawer #8 | Download constitution, Policy manuals, JCI Brand guidelines, Protocol handbooks, Form templates | Bundled & remote PDF links | Categorized list, Download action | President | Audited |
 | 10 | **Interactive Calendar** | `calendar` | Quick Action / Drawer #9 | Month view, Day event list, National/Zone/Local event tags, Quick navigate to create flyer from event | Local events store | Month grid, Selected day list | President | Audited |
 | 11 | **LGB & PST Management** | `lgb` | Quick Action / Drawer #10 | Directory of Local Governing Board & Past Presidents, Add officer, Edit contact, Call/WhatsApp officer, Role hierarchy | `POST /api/users/officer-details` | Filtered list, Edit modal | President | Audited |
@@ -43,7 +43,7 @@ The application serves three distinct user roles with dedicated routing containe
 1. **Flyer Compositor Engine** (`AndroidFlyerRenderer` ➔ `iOSFlyerRenderer`):
    - High-res CoreGraphics drawing of template bitmap, overlays, chapter logo, dynamic custom typography, and shadow text.
 2. **Reciprocal QR Code Generator** (`QrCodeGenerator`):
-   - Generates sharp QR bitmap encoding `https://lead.sriddha.com/card/:userId` for instant exchange.
+   - Generates sharp QR bitmap encoding `https://lead.jcitirupatiinnovations.com/card/:userId` for instant exchange.
 3. **Business Card OCR & Contact Deduplication**:
    - Camera scanner / photo picker feeding OCR text parser and deduplication algorithms.
 4. **Push Notifications & Deep Linking**:

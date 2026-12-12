@@ -16,7 +16,7 @@
 | **Flyer Compositor** | `AndroidFlyerRenderer.kt` (Bitmap Canvas) | `iOSFlyerRenderer.swift` (CoreGraphics / UIGraphics) | **100%** | High-res 300 DPI rendering with shadow typography |
 | **WhatsApp Sharing** | Android `ACTION_SEND` Intent | `UIActivityViewController` | **100%** | 1-tap share image and invite text to WhatsApp/Socials |
 | **Vendor Store** | `VendorStoreScreen.kt` (`/api/vendor/catalog`) | `VendorStoreView.swift` | **100%** | Catalog items, order sheet, total calculator, place order |
-| **Reciprocal QR** | `QrCodeGenerator.kt` (ZXing `buildExchangeUrl`) | `QrCodeGenerator.swift` (`CIFilter.qrCodeGenerator`) | **100%** | Generates QR for `https://lead.sriddha.com/card/:userId` |
+| **Reciprocal QR** | `QrCodeGenerator.kt` (ZXing `buildExchangeUrl`) | `QrCodeGenerator.swift` (`CIFilter.qrCodeGenerator`) | **100%** | Generates QR for `https://lead.jcitirupatiinnovations.com/card/:userId` |
 | **Notification Center** | `NotificationCenterBottomSheet.kt` | `NotificationCenterSheet.swift` | **100%** | Live alert list, mark all read, deep link to contact |
 | **Super Admin Module** | `AdminAppContainer.kt` | `AdminAppContainerView.swift` | **100%** | Vendors, Chapter leaders, and templates tabs |
 | **Vendor Partner App** | `VendorAppContainer.kt` | `VendorAppContainerView.swift` | **100%** | Catalog, Orders, and Home tabs for vendor partners |

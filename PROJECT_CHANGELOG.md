@@ -215,3 +215,12 @@ Implemented [`ScanCardModuleScreen.kt`](file:///d:/Lead360/mobile-android/app/sr
 - `e3cab2e`: Fixed Compose icon dependency issues with zero-overhead inline toggle.
 - `29b674a`: Added password visibility, "Remember Me", "Sign In" button, and initial `logo.jciath.be` replica.
 
+---
+
+## 🌐 11. Production Domain Migration (`lead.sriddha.com` -> `lead.jcitirupatiinnovations.com`)
+
+- **Cutover Date**: 2026-12-12
+- **DNS & Hosting**: Configured GoDaddy `A` record `lead` -> `147.93.107.21` and Nginx vhost `/etc/nginx/sites-available/lead.jcitirupatiinnovations.com` proxying to isolated Node/PM2 service `jci-lead-360` on `127.0.0.1:5087`.
+- **SSL & Legacy Redirect**: Issued Let's Encrypt SSL certificate via `certbot --nginx` and added permanent `301` redirect from `lead.sriddha.com` -> `https://lead.jcitirupatiinnovations.com$request_uri`.
+- **Ecosystem Alignment**: Paired with main portal `https://jcitirupatiinnovations.com` (`innovations-25dd2`) and added `lead.jcitirupatiinnovations.com` to Firebase Authorized Domains.
+

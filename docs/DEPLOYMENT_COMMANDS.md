@@ -1,6 +1,6 @@
 # JCI LEAD360 - Complete Hostinger VPS Deployment Manual
 
-> **Domain**: `lead.sriddha.com`  
+> **Domain**: `lead.jcitirupatiinnovations.com` *(301 redirect from legacy `lead.sriddha.com`)*  
 > **VPS IP**: `147.93.107.21`  
 > **Dedicated Port**: `5087`  
 > **Repository**: `https://github.com/doraswamyraju/jci_lead_360.git`  
@@ -49,7 +49,7 @@ cat << 'EOF' > .env
 PORT=5087
 NODE_ENV=production
 JWT_SECRET=jci_lead360_secure_jwt_token_key_2027
-HOST_DOMAIN=https://lead.sriddha.com
+HOST_DOMAIN=https://lead.jcitirupatiinnovations.com
 EOF
 ```
 
@@ -73,14 +73,14 @@ curl http://127.0.0.1:5087/api/health
 
 ## 🌐 Part 2: Isolated Nginx Configuration (Safeguards All Other Sites)
 
-This configuration creates a standalone file for `lead.sriddha.com` and **does not touch or affect any of your other websites**.
+This configuration creates a standalone file for `lead.jcitirupatiinnovations.com` and **does not touch or affect any of your other websites**.
 
 ### Step 1: Create Dedicated Nginx Config
 ```bash
-cat << 'EOF' > /etc/nginx/sites-available/lead.sriddha.com
+cat << 'EOF' > /etc/nginx/sites-available/lead.jcitirupatiinnovations.com
 server {
     listen 80;
-    server_name lead.sriddha.com;
+    server_name lead.jcitirupatiinnovations.com;
 
     # Allow high-res flyer and frame uploads up to 50MB
     client_max_body_size 50M;
@@ -103,7 +103,7 @@ EOF
 ### Step 2: Enable Site and Test Nginx
 ```bash
 # Create symbolic link to enable site
-ln -s /etc/nginx/sites-available/lead.sriddha.com /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/lead.jcitirupatiinnovations.com /etc/nginx/sites-enabled/
 
 # Test Nginx syntax (Must report 'syntax is ok' and 'test is successful')
 nginx -t
@@ -114,7 +114,7 @@ systemctl reload nginx
 
 ### Step 3: Setup Free SSL (HTTPS) with Certbot
 ```bash
-certbot --nginx -d lead.sriddha.com --non-interactive --agree-tos -m admin@sriddha.com --redirect
+certbot --nginx -d lead.jcitirupatiinnovations.com --redirect
 ```
 
 ---

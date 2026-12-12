@@ -1,6 +1,6 @@
 # JCI LEAD360 - Hostinger VPS Deployment Guide
 
-> **Production URL**: `https://lead.sriddha.com`  
+> **Production URL**: `https://lead.jcitirupatiinnovations.com`  
 > **Server Port**: `5087` (Protected, multi-site isolated)  
 > **Repository**: `https://github.com/doraswamyraju/jci_lead_360.git`
 
@@ -24,7 +24,7 @@ cat << 'EOF' > .env
 PORT=5087
 NODE_ENV=production
 JWT_SECRET=jci_lead360_production_jwt_secret_2027
-HOST_DOMAIN=https://lead.sriddha.com
+HOST_DOMAIN=https://lead.jcitirupatiinnovations.com
 EOF
 
 # 4. Start isolated process with PM2
@@ -34,19 +34,19 @@ pm2 save
 
 ---
 
-## 2. Nginx Configuration for `lead.sriddha.com`
+## 2. Nginx Configuration for `lead.jcitirupatiinnovations.com`
 
 Create a dedicated server block (completely isolated from your other sites):
 
 ```bash
-sudo nano /etc/nginx/sites-available/lead.sriddha.com
+sudo nano /etc/nginx/sites-available/lead.jcitirupatiinnovations.com
 ```
 
 Paste the following:
 
 ```nginx
 server {
-    server_name lead.sriddha.com;
+    server_name lead.jcitirupatiinnovations.com;
 
     location / {
         proxy_pass http://127.0.0.1:5087;
@@ -66,12 +66,12 @@ server {
 Enable the site and reload Nginx:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/lead.sriddha.com /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lead.jcitirupatiinnovations.com /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 
 # Install free SSL certificate
-sudo certbot --nginx -d lead.sriddha.com
+sudo certbot --nginx -d lead.jcitirupatiinnovations.com --redirect
 ```
 
 ---
