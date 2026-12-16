@@ -29,7 +29,7 @@ export function foldVCardLine(line) {
  * Builds an iOS & Android compatible RFC 2426 vCard 3.0 with mandatory N:, FN:, and folded JPEG PHOTO
  */
 export async function buildLeaderVCard(leader, chapter, customEventTag = '') {
-  const fullName = (leader.name || 'JCI Leader').trim();
+  const fullName = (leader.name || 'Chapter Leader').trim();
   const parts = fullName.split(/\s+/).filter(Boolean);
   const lastName = parts.length > 1 ? parts[parts.length - 1] : '';
   const firstName = parts.length > 1 ? parts.slice(0, -1).join(' ') : fullName;
@@ -56,17 +56,17 @@ export async function buildLeaderVCard(leader, chapter, customEventTag = '') {
     }
   }
 
-  const orgName = leader.chapterName || chapter?.name || 'JCI Tirupati';
+  const orgName = leader.chapterName || chapter?.name || 'Chapter Member';
   const noteText = customEventTag
-    ? `Met at ${customEventTag} • Verified JCI 2027 Leader via JCI LEAD360`
-    : 'Verified JCI 2027 Leader via JCI LEAD360';
+    ? `Met at ${customEventTag} • Verified Leader via Lead 360`
+    : 'Verified Leader via Lead 360';
 
   return [
     'BEGIN:VCARD',
     'VERSION:3.0',
     `N:${lastName};${firstName};;;`,
     `FN:${fullName}`,
-    `ORG:Junior Chamber International (JCI);${orgName}`,
+    `ORG:${orgName}`,
     `TITLE:${leader.role || 'President'}`,
     leader.phone ? `TEL;TYPE=CELL,VOICE:${leader.phone}` : '',
     leader.email ? `EMAIL;TYPE=PREF,INTERNET:${leader.email}` : '',
@@ -109,11 +109,11 @@ router.get('/profile/:userId', (req, res) => {
       });
     }
 
-    const chapterName = user.chapterName || 'JCI Tirupati';
+    const chapterName = user.chapterName || 'Partner Chapter';
     const chapters = db.getChapters() || [];
     const chapter = chapters.find(c => (c.name || '').toLowerCase() === chapterName.toLowerCase()) || chapters[0] || null;
     const leaderPhoto = resolveLeaderPhoto(user, chapter);
-    const zone = user.zone || chapter?.zone || 'Zone XXVI';
+    const zone = user.zone || chapter?.zone || 'Region / Chapter';
 
     res.json({
       success: true,
@@ -210,7 +210,7 @@ router.post('/exchange', async (req, res) => {
         ? `Exchange note: ${notes.trim()}`
         : isCustomEvent
           ? `Exchanged via Custom Event QR at ${resolvedEventTag}`
-          : 'Connected via JCI LEAD360 QR Contact Exchange',
+          : 'Connected via Lead 360 QR Contact Exchange',
       followUpDate: '',
       capturedAt: new Date().toISOString()
     };
@@ -250,7 +250,7 @@ router.post('/exchange', async (req, res) => {
     const leader = recipientUser || {
       name: 'Leader',
       role: 'PRESIDENT',
-      chapterName: 'JCI Chapter',
+      chapterName: 'Partner Chapter',
       phone: '',
       email: ''
     };
@@ -268,9 +268,9 @@ router.post('/exchange', async (req, res) => {
       leader: {
         name: leader.name,
         role: leader.role,
-        chapter: leader.chapterName || 'JCI Tirupati',
-        phone: leader.phone || '+91 98765 43210',
-        email: leader.email || 'president@jcitirupati.com'
+        chapter: leader.chapterName || 'Partner Chapter',
+        phone: leader.phone || '',
+        email: leader.email || ''
       }
     });
   } catch (error) {

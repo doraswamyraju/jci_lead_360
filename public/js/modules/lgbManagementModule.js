@@ -12,17 +12,17 @@ const PAST_PRESIDENTS = [
   { year: '2025', name: 'JC HGF Manoj Varma', designation: 'Past President 2025', phone: '+91 99081 22334', awards: 'National Excellence Citation, 40+ Projects' },
   { year: '2024', name: 'JC Sen. K. Venugopal', designation: 'Past President 2024', phone: '+91 98490 66778', awards: 'Major Community Project Suvidha Grant' },
   { year: '2023', name: 'JC Rajeshwari Rao', designation: 'Past President 2023', phone: '+91 94401 22334', awards: 'Zone Convention Best Delegation Winner' },
-  { year: '2022', name: 'JC Sen. Prakash Reddy', designation: 'Past President 2022', phone: '+91 98480 33445', awards: 'Chapter Charter Silver Jubilee Celebration' }
+  { year: '2022', name: 'Prakash Reddy', designation: 'Past President 2022', phone: '+91 98480 33445', awards: 'Chapter Charter Silver Jubilee Celebration' }
 ];
 
 const DEFAULT_OFFICERS = [
-  { id: 'off_1', role: 'PRESIDENT', name: 'JC HGF Doraswamy Raju', email: 'doraswamyraju.ca@gmail.com', phone: '+91 98765 43210', photoUrl: '/assets/president_profile.jpg' },
-  { id: 'off_2', role: 'SECRETARY', name: 'JC Kiran Kumar', email: 'secretary@jcitirupati.com', phone: '+91 98480 12345', photoUrl: '/assets/member_kiran.png' },
-  { id: 'off_3', role: 'TREASURER', name: 'JC Venkat Raman', email: 'treasurer@jcitirupati.com', phone: '+91 99887 76655', photoUrl: '/assets/member_venkat.png' },
-  { id: 'off_4', role: 'VP MANAGEMENT', name: 'JC Anita Desai', email: 'anita@jcitirupati.com', phone: '+91 97000 11223', photoUrl: '/assets/member_anita.png' },
-  { id: 'off_5', role: 'VP COMMUNITY', name: 'JC Dr. Sneha Reddy', email: 'sneha@jcitirupati.com', phone: '+91 98499 88776', photoUrl: '/assets/member_sneha.png' },
-  { id: 'off_6', role: 'VP INDIVIDUAL', name: 'JC Rajesh Varma', email: 'rajesh@jcitirupati.com', phone: '+91 98481 22334', photoUrl: '' },
-  { id: 'off_7', role: 'VP INTERNATIONAL', name: 'JC Priya Mohan', email: 'priya@jcitirupati.com', phone: '+91 99490 88776', photoUrl: '' }
+  { id: 'off_1', role: 'PRESIDENT', name: 'Doraswamy Raju', email: 'president@chapter.org', phone: '+91 98765 43210', photoUrl: '/assets/president_profile.jpg' },
+  { id: 'off_2', role: 'SECRETARY', name: 'Kiran Kumar', email: 'secretary@chapter.org', phone: '+91 98480 12345', photoUrl: '/assets/member_kiran.png' },
+  { id: 'off_3', role: 'TREASURER', name: 'Venkat Raman', email: 'treasurer@chapter.org', phone: '+91 99887 76655', photoUrl: '/assets/member_venkat.png' },
+  { id: 'off_4', role: 'VP MANAGEMENT', name: 'Anita Desai', email: 'anita@chapter.org', phone: '+91 97000 11223', photoUrl: '/assets/member_anita.png' },
+  { id: 'off_5', role: 'VP COMMUNITY', name: 'Dr. Sneha Reddy', email: 'sneha@chapter.org', phone: '+91 98499 88776', photoUrl: '/assets/member_sneha.png' },
+  { id: 'off_6', role: 'VP INDIVIDUAL', name: 'Rajesh Varma', email: 'rajesh@chapter.org', phone: '+91 98481 22334', photoUrl: '' },
+  { id: 'off_7', role: 'VP INTERNATIONAL', name: 'Priya Mohan', email: 'priya@chapter.org', phone: '+91 99490 88776', photoUrl: '' }
 ];
 
 export function renderLgbManagementModule(container, user) {
@@ -68,7 +68,7 @@ export function renderLgbManagementModule(container, user) {
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div>
               <h2 style="font-size:21px; font-weight:800; color:#0F182E;">🪪 LGB & Past Presidents</h2>
-              <p style="font-size:12.5px; color:#64748B;">${escapeHtml(user.chapterName || 'JCI Chapter')} • Executive Board Roster, Roll of Honor & Officer Access</p>
+              <p style="font-size:12.5px; color:#64748B;">${escapeHtml(user.chapterName || 'Chapter Workspace')} • Executive Board Roster, Roll of Honor & Officer Access</p>
             </div>
             <span class="badge badge-president">Tenure 2027</span>
           </div>
@@ -215,11 +215,11 @@ export function renderLgbManagementModule(container, user) {
         <form id="create-pst-form" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px;">
           <div>
             <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Officer Full Name</label>
-            <input type="text" id="pst-name" class="form-control" placeholder="e.g. JC Jane Doe" required />
+            <input type="text" id="pst-name" class="form-control" placeholder="e.g. Jane Doe" required />
           </div>
           <div>
             <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Email Address</label>
-            <input type="email" id="pst-email" class="form-control" placeholder="e.g. secretary@jci.org" required />
+            <input type="email" id="pst-email" class="form-control" placeholder="e.g. secretary@chapter.org" required />
           </div>
           <div>
             <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Phone</label>

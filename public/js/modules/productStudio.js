@@ -141,7 +141,7 @@ export function renderProductStudio(container, onProductSaved, existingProduct =
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
           <div>
             <label style="font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase;">Product Title *</label>
-            <input type="text" id="st-name" class="form-control" value="${existingProduct ? existingProduct.name : 'Custom JCI Award Item'}" required />
+            <input type="text" id="st-name" class="form-control" value="${existingProduct ? existingProduct.name : 'Custom Chapter Award Item'}" required />
           </div>
           <div>
             <label style="font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase;">Category *</label>
@@ -721,11 +721,11 @@ function openTestPreviewModal(baseImage, layers, width, height) {
 
   // Simulated roster of multiple users for batch preview
   const sampleUsers = [
-    { name: 'JC HGF Doraswamy Raju', title: 'Chapter President', chapter: 'JCI Tirupati Innovations', date: '15th Jan 2027 • 6:30 PM' },
-    { name: 'JC Sen. Rajesh Varma', title: 'Outstanding VP Growth', chapter: 'JCI Tirupati Innovations', date: '15th Jan 2027 • 6:30 PM' },
-    { name: 'JC Anita Sharma', title: 'Secretary of the Year', chapter: 'JCI Tirupati Innovations', date: '15th Jan 2027 • 6:30 PM' },
-    { name: 'JC Dr. K. Venkatesh', title: 'Best Project Director', chapter: 'JCI Tirupati Innovations', date: '15th Jan 2027 • 6:30 PM' },
-    { name: 'JC Vikramaditya Roy', title: 'Chief Guest of Honour', chapter: 'JCI India Zone IV', date: '15th Jan 2027 • 6:30 PM' }
+    { name: 'Doraswamy Raju', title: 'Chapter President', chapter: 'Partner Chapter', date: '15th Jan 2027 • 6:30 PM' },
+    { name: 'Rajesh Varma', title: 'Outstanding VP Growth', chapter: 'Partner Chapter', date: '15th Jan 2027 • 6:30 PM' },
+    { name: 'Anita Sharma', title: 'Secretary of the Year', chapter: 'Partner Chapter', date: '15th Jan 2027 • 6:30 PM' },
+    { name: 'Dr. K. Venkatesh', title: 'Best Project Director', chapter: 'Partner Chapter', date: '15th Jan 2027 • 6:30 PM' },
+    { name: 'Vikramaditya Roy', title: 'Chief Guest of Honour', chapter: 'Regional Federation', date: '15th Jan 2027 • 6:30 PM' }
   ];
 
   let currentUserIdx = 0;
@@ -828,7 +828,7 @@ function openTestPreviewModal(baseImage, layers, width, height) {
             ctx.textAlign = layer.align || 'center';
             ctx.textBaseline = 'middle';
 
-            let textVal = layer.defaultText || 'JCI CHAPTER EXCELLENCE';
+            let textVal = layer.defaultText || 'CHAPTER EXCELLENCE';
             if (layer.type === 'recipient_name') textVal = `Presented to ${user.name}`;
             if (layer.type === 'event_name') textVal = user.title.toUpperCase();
             if (layer.type === 'date_time') textVal = user.date;

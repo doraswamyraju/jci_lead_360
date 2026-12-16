@@ -664,7 +664,7 @@ private fun RolodexContactCard(
                     shape = RoundedCornerShape(10.dp),
                     color = Color(0xFFF0FDF4),
                     modifier = Modifier.weight(1f).clickable {
-                        AndroidShareManager.openWhatsAppChat(context, contact.phone, "Hello ${contact.name}! Great connecting with you via JCI LEAD360.")
+                        AndroidShareManager.openWhatsAppChat(context, contact.phone, "Hello ${contact.name}! Great connecting with you via Lead 360.")
                     }
                 ) {
                     Row(modifier = Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -1501,7 +1501,7 @@ private fun ContactSavedSuccessScreen(
             // 1-Tap Green "Send Welcome on WhatsApp" CTA (Matches iOS)
             Button(
                 onClick = {
-                    val welcome = "Hello ${c.name}! It was a pleasure connecting with you. Let's stay in touch via JCI LEAD360. Best regards from $chapterName!"
+                    val welcome = "Hello ${c.name}! It was a pleasure connecting with you. Let's stay in touch via Lead 360. Best regards from $chapterName!"
                     AndroidShareManager.openWhatsAppChat(context, c.phone, welcome)
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),

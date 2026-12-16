@@ -153,7 +153,7 @@ fun LoginScreen(
                     val user = body.user
                     val role = user.role ?: "PRESIDENT"
                     val name = user.name ?: "Chapter President"
-                    val chapter = user.chapterName ?: "JCI Chapter"
+                    val chapter = user.chapterName ?: "Partner Chapter"
                     val userId = user.id ?: "usr_pres_01"
                     val photoUrl = user.photoUrl
 
@@ -238,21 +238,12 @@ fun LoginScreen(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .widthIn(max = 260.dp)
-                            .heightIn(max = 64.dp)
+                            .heightIn(max = 88.dp)
                     )
                 }
 
                 Text(
-                    text = "Lead 360",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White,
-                    letterSpacing = 0.2.sp,
-                    textAlign = TextAlign.Center
-                )
-
-                Text(
-                    text = "Digital Support for JCI Leaders • Powered by JCI Tirupati Innovations",
+                    text = "Universal Chapter Leadership & Member Engagement Suite",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.85f),

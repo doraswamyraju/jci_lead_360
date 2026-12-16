@@ -47,7 +47,7 @@ export function openExchangeQrModal(user, { onOpenScanner } = {}) {
             <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#0097D8,#002F6C); display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; font-weight:800;">QR</div>
             <div>
               <h3 style="font-size:17px; font-weight:800; color:#0F182E; margin:0;">Reciprocal Contact Exchange</h3>
-              <p style="font-size:12px; color:#64748B; margin:2px 0 0;">${escapeHtml(user.name)} • ${escapeHtml(user.chapterName || 'JCI Chapter')}</p>
+              <p style="font-size:12px; color:#64748B; margin:2px 0 0;">${escapeHtml(user.name)} • ${escapeHtml(user.chapterName || 'Partner Chapter')}</p>
             </div>
           </div>
           <button id="qr-modal-close" style="background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; font-weight:800; color:#475569; cursor:pointer;">✕</button>
@@ -68,7 +68,7 @@ export function openExchangeQrModal(user, { onOpenScanner } = {}) {
           </div>
           ${showCustomInput ? `
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <input type="text" id="qr-custom-ev-input" placeholder="e.g. Zone IV Conclave 2027" style="flex:1; padding:8px 12px; border:1px solid #CBD5E1; border-radius:10px; font-size:12.5px;" />
+              <input type="text" id="qr-custom-ev-input" placeholder="e.g. Annual Chapter Expo 2027" style="flex:1; padding:8px 12px; border:1px solid #CBD5E1; border-radius:10px; font-size:12.5px;" />
               <button id="qr-save-custom-ev" style="background:#005BAA; color:#fff; border:none; padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">Add</button>
             </div>
           ` : ''}
@@ -136,7 +136,7 @@ export function openExchangeQrModal(user, { onOpenScanner } = {}) {
     overlay.querySelector('#qr-btn-download').addEventListener('click', () => {
       const link = document.createElement('a');
       const slug = (selectedEventName || 'digital_card').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
-      link.download = `JCI_QR_${slug}.png`;
+      link.download = `Lead360_QR_${slug}.png`;
       link.href = qrCanvas.toDataURL('image/png', 1.0);
       link.click();
     });

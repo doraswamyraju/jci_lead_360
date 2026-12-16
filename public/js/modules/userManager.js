@@ -45,8 +45,8 @@ export function renderUserManager(container, onUpdatedCallback) {
             <option value="PRESIDENT">Chapter President (2027)</option>
             <option value="EMPLOYEE">Employee / Designer</option>
           </select>
-          <input type="text" id="m-chapter" class="form-control" placeholder="Chapter (e.g. JCI Bangalore)" />
-          <input type="text" id="m-zone" class="form-control" placeholder="Zone (e.g. Zone IV)" />
+          <input type="text" id="m-chapter" class="form-control" placeholder="Chapter (e.g. Metro Chapter)" />
+          <input type="text" id="m-zone" class="form-control" placeholder="Region / Zone" />
           <div style="grid-column: 1 / -1; display: flex; gap: 12px;">
             <button type="submit" class="btn-primary" style="width: auto; padding: 10px 24px; margin: 0;">Save User to DB</button>
             <button type="button" id="btn-cancel-create" class="btn-logout">Cancel</button>

@@ -53,8 +53,8 @@ import java.util.Locale
 fun DashboardOverviewScreen(
     token: String? = null,
     userId: String = "usr_pres_01",
-    chapterName: String = "JCI Tirupati Innovations",
-    presidentName: String = "JC Doraswamy Raju",
+    chapterName: String = "Partner Chapter",
+    presidentName: String = "Chapter Leader",
     presidentPhotoBitmap: Bitmap? = null,
     serverPhotoUrl: String? = null,
     chapterLogoBitmap: Bitmap? = null,
@@ -68,7 +68,7 @@ fun DashboardOverviewScreen(
     val prefs = remember { context.getSharedPreferences("lead360_auth_prefs", Context.MODE_PRIVATE) }
     val scrollState = rememberScrollState()
 
-    val chapterZone = remember { prefs.getString("chapter_zone", "Zone XXVI")?.takeIf { it.isNotBlank() } ?: "Zone XXVI" }
+    val chapterZone = remember { prefs.getString("chapter_zone", "Chapter Network")?.takeIf { it.isNotBlank() } ?: "Chapter Network" }
 
     // Strictly live backend metrics (replacing hardcoded 48 / 2 / 15 Jan / GBM #1)
     var isRefreshing by remember { mutableStateOf(false) }
@@ -257,8 +257,8 @@ fun DashboardOverviewScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text("🇮🇳", fontSize = 11.sp)
-                                        Text("JCI INDIA", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                        Text("🏛️", fontSize = 11.sp)
+                                        Text("LEAD 360", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                                     }
                                 }
 
@@ -358,7 +358,7 @@ fun DashboardOverviewScreen(
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HeroExecutiveButton("⚡", "Flyer Studio", JciColors.SkyBlue, Modifier.weight(1f)) { onNavigateTab("flyers") }
-                            HeroExecutiveButton("🗂️", "JCI Resources", JciColors.ShieldTeal, Modifier.weight(1f)) { onNavigateTab("resources") }
+                            HeroExecutiveButton("🗂️", "Brand Resources", JciColors.ShieldTeal, Modifier.weight(1f)) { onNavigateTab("resources") }
                             HeroExecutiveButton("📇", "Scan Card", Color(0xFF38BDF8), Modifier.weight(1f)) { onNavigateTab("scan_card") }
                         }
                     }
@@ -522,9 +522,9 @@ fun DashboardOverviewScreen(
                             }
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("JCI Official Resources", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = JciColors.DeepNavy)
+                                    Text("Brand & Resources Hub", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = JciColors.DeepNavy)
                                     Surface(shape = RoundedCornerShape(4.dp), color = JciColors.SkyBlue.copy(alpha = 0.15f)) {
-                                        Text("BRAND 2026", color = JciColors.RoyalBlue, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
+                                        Text("BRAND KIT", color = JciColors.RoyalBlue, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
                                     }
                                 }
                                 Text("Logo Maker • Letterheads • Cards • Governance", fontSize = 12.sp, color = JciColors.TextMuted, fontWeight = FontWeight.Medium)
@@ -588,7 +588,7 @@ fun DashboardOverviewScreen(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ExecutiveActionTile(Modifier.weight(1f), "🎉", "Celebrations", "Auto-Flyer for B'days", Color(0xFFEC4899)) { onNavigateTab("celebrations") }
-                ExecutiveActionTile(Modifier.weight(1f), "⚡", "Flyer Studio", "Official JCI templates", Color(0xFF0284C7)) { onNavigateTab("flyers") }
+                ExecutiveActionTile(Modifier.weight(1f), "⚡", "Flyer Studio", "Chapter event templates", Color(0xFF0284C7)) { onNavigateTab("flyers") }
             }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

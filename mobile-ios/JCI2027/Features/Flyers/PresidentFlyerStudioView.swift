@@ -30,17 +30,17 @@ struct PresidentFlyerStudioView: View {
     @State private var eventTitle = "1st LOM General Body Meeting 2027"
     @State private var eventDate = Date()
     @State private var eventTime = Date()
-    @State private var eventVenue = "JCI Bhavan, Tirupati"
-    @State private var chiefGuest = "JC Sen. Rajesh Singhania (National President)"
+    @State private var eventVenue = "Chapter Secretariat Hall"
+    @State private var chiefGuest = "Chief Guest Name & Designation"
     @State private var customPresidentName: String = ""
     @State private var customChapterName: String = ""
 
     // Quick Venue Presets
     let venuePresets = [
-        "JCI Bhavan",
+        "Chapter Secretariat Hall",
         "Hotel Fortune Select Grand Ridge",
-        "Hotel Bliss",
-        "Rotary Hall",
+        "Convention Ballroom",
+        "Chamber Auditorium",
         "Virtual / Zoom Meeting"
     ]
 
@@ -183,7 +183,7 @@ struct PresidentFlyerStudioView: View {
             if let flyer = compositedFlyer {
                 ShareActivitySheet(activityItems: [
                     flyer,
-                    "🌟 \(eventTitle)\n📅 \(formattedDateTimeString())\n📍 \(eventVenue)\n\nCordially invited by JC \(customPresidentName) (President, \(customChapterName))\nJCI India Zone XXVI"
+                    "🌟 \(eventTitle)\n📅 \(formattedDateTimeString())\n📍 \(eventVenue)\n\nCordially invited by \(customPresidentName) (President, \(customChapterName))"
                 ])
             }
         }
@@ -871,7 +871,7 @@ struct PresidentFlyerStudioView: View {
     }
 
     private func shareToWhatsAppDirect() {
-        let caption = "🌟 *\(eventTitle)*\n📅 \(formattedDateTimeString())\n📍 \(eventVenue)\n\nInvited by JC \(customPresidentName) (President, \(customChapterName))\nJCI India Zone XXVI"
+        let caption = "🌟 *\(eventTitle)*\n📅 \(formattedDateTimeString())\n📍 \(eventVenue)\n\nInvited by \(customPresidentName) (President, \(customChapterName))"
         let encoded = caption.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         if let waUrl = URL(string: "whatsapp://send?text=\(encoded)"), UIApplication.shared.canOpenURL(waUrl) {
             UIApplication.shared.open(waUrl)

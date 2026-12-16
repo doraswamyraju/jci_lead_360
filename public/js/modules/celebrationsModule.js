@@ -187,11 +187,11 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
     ctx.shadowBlur = 12;
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 50px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(selectedMember.name || 'JCI Member', size / 2, 705);
+    ctx.fillText(selectedMember.name || 'Chapter Member', size / 2, 705);
 
     ctx.fillStyle = '#BAE6FD';
     ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(selectedMember.businessName || selectedMember.role || user.chapterName || 'JCI Member', size / 2, 755);
+    ctx.fillText(selectedMember.businessName || selectedMember.role || user.chapterName || 'Chapter Member', size / 2, 755);
 
     ctx.fillStyle = '#E2E8F0';
     ctx.font = '500 25px "Plus Jakarta Sans", sans-serif';
@@ -209,7 +209,7 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
     ctx.fillText(`Warm Wishes • ${user.name || 'Chapter President'}`, size / 2, 955);
     ctx.fillStyle = '#CBD5E1';
     ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(user.chapterName || 'JCI Tirupati Innovations', size / 2, 995);
+    ctx.fillText(user.chapterName || 'Chapter Executive Board', size / 2, 995);
     ctx.restore();
   }
 
@@ -280,7 +280,7 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
               <select id="cel-tpl-select" class="form-control" style="margin-bottom:16px;">
                 ${tplList.length > 0
                   ? tplList.map(t => `<option value="${escapeHtml(t.id)}" ${selectedTemplate?.id === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')
-                  : `<option value="">Default JCI Celebration Backdrop</option>`}
+                  : `<option value="">Default Chapter Celebration Backdrop</option>`}
               </select>
 
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -327,7 +327,7 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
       const canvas = container.querySelector('#cel-canvas');
       if (!canvas) return;
       const link = document.createElement('a');
-      link.download = `JCI_Wish_${(selectedMember?.name || 'Member').replace(/\s+/g, '_')}.png`;
+      link.download = `Chapter_Wish_${(selectedMember?.name || 'Member').replace(/\s+/g, '_')}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
     });
@@ -336,8 +336,8 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
       const cleanPhone = (selectedMember?.phone || '').replace(/[^0-9]/g, '');
       const wishType = selectedTab === 0 ? 'Happy Birthday' : 'Happy Anniversary';
       const msg = encodeURIComponent(
-        `🎉 *${wishType}, ${selectedMember?.name || 'Dear JC'}!*\n\n` +
-        `Warm greetings from *${user.name}* & all members of *${user.chapterName || 'JCI Chapter'}*!\n` +
+        `🎉 *${wishType}, ${selectedMember?.name || 'Dear Member'}!*\n\n` +
+        `Warm greetings from *${user.name}* & all members of *${user.chapterName || 'our Chapter'}*!\n` +
         `_Sent via Lead 360_`
       );
       window.open(cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');

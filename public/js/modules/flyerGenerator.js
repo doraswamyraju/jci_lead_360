@@ -10,10 +10,10 @@ import { escapeHtml, resolveAssetUrl } from './authService.js';
  */
 
 const VENUE_PRESETS = [
-  'JCI Bhavan',
+  'Chapter Secretariat Hall',
   'Hotel Fortune Select Grand Ridge',
-  'Hotel Bliss',
-  'Rotary Hall',
+  'Convention Ballroom',
+  'Chamber Auditorium',
   'Virtual / Zoom Meeting'
 ];
 
@@ -31,8 +31,8 @@ export function renderFlyerGenerator(container, user) {
     presidentPhoto: resolveAssetUrl(user.photoUrl || user.profilePhotoUrl || '/assets/president_profile.jpg'),
     president_name: user.name || 'Chapter President',
     event_date_time: 'Sunday, 15th Jan 2027 • 6:30 PM',
-    event_venue: 'JCI Bhavan, Tirupati',
-    chief_guest: 'JC Sen. Rajesh Singhania (National President)'
+    event_venue: 'Chapter Secretariat Hall',
+    chief_guest: 'Rajesh Singhania (National President)'
   };
 
   function getDimensions() {
@@ -319,15 +319,15 @@ export function renderFlyerGenerator(container, user) {
       const canvas = container.querySelector('#preview-canvas');
       if (!canvas) return;
       const link = document.createElement('a');
-      link.download = `${(user.chapterName || 'JCI').replace(/\s+/g, '_')}_Flyer_${Date.now()}.png`;
+      link.download = `${(user.chapterName || 'Chapter').replace(/\s+/g, '_')}_Flyer_${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
     });
 
     container.querySelector('#btn-whatsapp-share')?.addEventListener('click', () => {
-      const title = currentTemplate?.title || 'JCI Official Event';
+      const title = currentTemplate?.title || 'Official Chapter Event';
       const message = encodeURIComponent(
-        `🏛️ *${user.chapterName || 'JCI Chapter'}*\n` +
+        `🏛️ *${user.chapterName || 'Chapter Workspace'}*\n` +
         `📢 *${title}*\n\n` +
         (formValues.event_date_time ? `📅 *Date & Time:* ${formValues.event_date_time}\n` : '') +
         (formValues.event_venue ? `📍 *Venue:* ${formValues.event_venue}\n` : '') +

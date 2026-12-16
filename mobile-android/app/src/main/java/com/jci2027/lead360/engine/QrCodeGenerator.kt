@@ -82,12 +82,12 @@ object QrCodeGenerator {
             appendLine("BEGIN:VCARD")
             appendLine("VERSION:3.0")
             appendLine("FN:$name")
-            appendLine("ORG:Junior Chamber International (JCI);$chapter")
+            appendLine("ORG:$chapter")
             appendLine("TITLE:$role")
             if (phone.isNotBlank()) appendLine("TEL;TYPE=CELL,VOICE:$phone")
             if (email.isNotBlank()) appendLine("EMAIL;TYPE=PREF,INTERNET:$email")
             if (website.isNotBlank()) appendLine("URL:$website")
-            appendLine("NOTE:JCI LEAD360 Digital Identity • Verified 2027 Leader")
+            appendLine("NOTE:Lead 360 Digital Identity • Verified Chapter Leader")
             appendLine("END:VCARD")
         }
     }

@@ -470,7 +470,7 @@ fun MembersAndNetworkingScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    AndroidShareManager.shareText(context, "Join $chapterName on JCI LEAD360: $regUrl", "Join $chapterName")
+                    AndroidShareManager.shareText(context, "Join $chapterName on Lead 360: $regUrl", "Join $chapterName")
                 }) { Text("Share Link", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
@@ -943,7 +943,7 @@ private fun ContactExchangeBottomSheet(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = {
-                        val msg = "Hello! Here is the verified JCI Lead360 Contact for ${member.name}:\n\nPhone: ${member.phone}\nChapter: ${member.chapterName?.takeIf { it.isNotBlank() } ?: chapterName}\nRole: ${member.role ?: "Active Member"}"
+                        val msg = "Hello! Here is the verified Lead 360 Contact for ${member.name}:\n\nPhone: ${member.phone}\nChapter: ${member.chapterName?.takeIf { it.isNotBlank() } ?: chapterName}\nRole: ${member.role ?: "Active Member"}"
                         AndroidShareManager.openWhatsAppChat(context, null, msg)
                     },
                     modifier = Modifier.weight(1f).height(44.dp),

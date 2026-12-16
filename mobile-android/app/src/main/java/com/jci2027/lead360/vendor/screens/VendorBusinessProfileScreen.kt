@@ -116,7 +116,7 @@ fun VendorBusinessProfileScreen(
                             }
                         }
                         Text(
-                            text = "JCI Vendor",
+                            text = "Chapter Vendor Partner",
                             fontSize = 13.sp,
                             color = textMuted
                         )

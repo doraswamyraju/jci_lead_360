@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JCI Digital Business Card & Contact Exchange</title>
+  <title>Lead 360 • Digital Business Card & Contact Exchange</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -315,8 +315,8 @@
           <div class="brand-left">
             <img id="chapter-logo-img" class="chapter-logo-img" alt="Chapter Logo" />
             <div>
-              <div class="brand-title" id="brand-jci-label">JCI</div>
-              <div class="brand-sub" id="display-chapter">JCI Tirupati</div>
+              <div class="brand-title" id="brand-jci-label">LEAD 360</div>
+              <div class="brand-sub" id="display-chapter">Chapter Member</div>
             </div>
           </div>
           <div class="verified-badge">
@@ -326,23 +326,23 @@
 
         <div class="profile-row">
           <div class="avatar-box" id="avatar-container">
-            <span id="avatar-fallback">JC</span>
+            <span id="avatar-fallback">L3</span>
           </div>
           <div class="name-title">
-            <h2 id="display-name">JC Doraswamy Raju Meesala</h2>
-            <div class="role" id="display-role">PRESIDENT 2027</div>
-            <div class="chapter" id="display-subchapter">JCI Tirupati • Zone XXVI</div>
+            <h2 id="display-name">Chapter Leader</h2>
+            <div class="role" id="display-role">CHAPTER LEADER</div>
+            <div class="chapter" id="display-subchapter">Partner Chapter • Lead 360</div>
           </div>
         </div>
 
         <div class="info-list">
-          <a class="info-item" id="link-phone" href="tel:+919876543210">
+          <a class="info-item" id="link-phone" href="#">
             <span class="info-icon">📞</span>
-            <span id="display-phone">+91 98765 43210</span>
+            <span id="display-phone">Contact Phone</span>
           </a>
-          <a class="info-item" id="link-email" href="mailto:president@jcitirupati.com">
+          <a class="info-item" id="link-email" href="#">
             <span class="info-icon">✉️</span>
-            <span id="display-email">president@jcitirupati.com</span>
+            <span id="display-email">leader@chapter.org</span>
           </a>
           <a class="info-item" id="link-web" href="https://lead.jcitirupatiinnovations.com" target="_blank">
             <span class="info-icon">🌐</span>
@@ -422,7 +422,7 @@
     </div>
 
     <div class="footer-note">
-      Powered by Lead 360 • JCI Tirupati Innovations
+      Powered by Lead 360 • Chapter Command Center
     </div>
   </div>
 
@@ -510,7 +510,7 @@
           document.getElementById('display-name').textContent = l.name;
           document.getElementById('display-role').textContent = `${l.role} 2027`;
           document.getElementById('display-chapter').textContent = l.chapter;
-          document.getElementById('display-subchapter').textContent = `${l.chapter} • ${l.zone || 'Zone XXVI'}`;
+          document.getElementById('display-subchapter').textContent = `${l.chapter} • ${l.zone || 'Chapter Network'}`;
           document.getElementById('display-phone').textContent = l.phone;
           document.getElementById('display-email').textContent = l.email;
           document.getElementById('link-phone').href = `tel:${l.phone}`;
@@ -528,7 +528,7 @@
 
           // Show Leader's personal profile photo in avatar circle
           const avatarBox = document.getElementById('avatar-container');
-          const initials = (l.name || 'JC').slice(0, 2).toUpperCase();
+          const initials = (l.name || 'L3').slice(0, 2).toUpperCase();
           if (l.photoUrl) {
             const img = document.createElement('img');
             img.src = `${l.photoUrl}?v=${Date.now()}`;
@@ -617,7 +617,7 @@
           const blobUrl = window.URL.createObjectURL(vcardBlob);
           const dlAnchor = document.createElement('a');
           dlAnchor.href = blobUrl;
-          dlAnchor.download = `${(result.leader?.name || 'JCI_Leader').replace(/\s+/g, '_')}_JCI.vcf`;
+          dlAnchor.download = `${(result.leader?.name || 'Leader').replace(/\s+/g, '_')}_Contact.vcf`;
           document.body.appendChild(dlAnchor);
           dlAnchor.click();
           document.body.removeChild(dlAnchor);
@@ -627,7 +627,7 @@
 
           const dlBtn = document.getElementById('download-vcard-btn');
           dlBtn.href = blobUrl;
-          dlBtn.download = `${(result.leader?.name || 'JCI_Leader').replace(/\s+/g, '_')}_JCI.vcf`;
+          dlBtn.download = `${(result.leader?.name || 'Leader').replace(/\s+/g, '_')}_Contact.vcf`;
         } else if (result.success) {
           window.location.href = `/card/${encodeURIComponent(leaderId)}/vcf`;
           document.getElementById('form-container').style.display = 'none';

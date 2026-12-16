@@ -20,13 +20,13 @@ export function renderPresidentOverview(container, user, { onNavigate, onOpenQrE
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; letter-spacing:0.8px;">🇮🇳 JCI INDIA</span>
+            <span style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; letter-spacing:0.8px;">🏛️ LEAD 360 CHAPTER</span>
             <span style="background:rgba(2,132,199,0.35); border:1px solid rgba(56,189,248,0.35); padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; color:#BAE6FD; display:inline-flex; align-items:center; gap:5px;">
               <span style="width:6px; height:6px; border-radius:50%; background:#38BDF8; display:inline-block;"></span>
               ${escapeHtml(user.role || 'PRESIDENT')} PORTAL
             </span>
           </div>
-          <span style="background:rgba(255,255,255,0.12); padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; color:#E2E8F0;">YEAR 2027</span>
+          <span style="background:rgba(255,255,255,0.12); padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; color:#E2E8F0;">COMMAND CENTER</span>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
@@ -39,7 +39,7 @@ export function renderPresidentOverview(container, user, { onNavigate, onOpenQrE
             <div>
               <div style="font-size:12px; color:#BAE6FD; font-weight:600;">Welcome back,</div>
               <h2 style="font-size:22px; font-weight:800; margin:2px 0;">${escapeHtml(user.name)}</h2>
-              <div style="font-size:13px; color:rgba(255,255,255,0.82); font-weight:500;">${escapeHtml(user.chapterName || 'JCI Chapter')} • ${escapeHtml(user.zone || 'Zone XXVI')}</div>
+              <div style="font-size:13px; color:rgba(255,255,255,0.82); font-weight:500;">${escapeHtml(user.chapterName || 'Chapter Workspace')} • ${escapeHtml(user.zone || 'Chapter Network')}</div>
             </div>
           </div>
 
@@ -149,12 +149,12 @@ export function renderPresidentOverview(container, user, { onNavigate, onOpenQrE
         <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px;">
           ${[
             { id: 'projects', icon: '🚀', title: 'Projects & KPIs', desc: 'Track Community, Business & Individual impact' },
-            { id: 'lgb', icon: '🪪', title: 'LGB & PST Board', desc: 'Executive roster, Past Presidents & access' },
+            { id: 'lgb', icon: '🪪', title: 'Board & Officers', desc: 'Executive roster, Past Presidents & access' },
             { id: 'celebrations', icon: '🎉', title: 'Celebration Flyers', desc: 'Auto birthday & anniversary wishes' },
             { id: 'flyers', icon: '⚡', title: 'Flyer Studio', desc: '20 templates with 1:1 & 4:5 live compositor' },
             { id: 'store', icon: '🛍️', title: 'Vendor Store', desc: 'Mementoes, standees & chapter apparel' },
-            { id: 'frames', icon: '📸', title: 'Photo Frames', desc: 'Official JCI 2027 portrait frame overlays' },
-            { id: 'website_portal', icon: '🌐', title: 'LO Website', desc: 'Configure public chapter homepage' },
+            { id: 'frames', icon: '📸', title: 'Photo Frames', desc: 'Custom chapter portrait frame overlays' },
+            { id: 'website_portal', icon: '🌐', title: 'Chapter Website', desc: 'Configure public chapter homepage' },
             { id: 'profile', icon: '👤', title: 'Profile & Card', desc: '3D Digital ID, portrait & chapter logo' }
           ].map(m => `
             <button class="ov-nav-btn" data-nav="${m.id}" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:16px; text-align:left; cursor:pointer; transition:all 0.15s;">

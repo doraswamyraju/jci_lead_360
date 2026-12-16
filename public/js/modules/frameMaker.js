@@ -11,7 +11,7 @@ export function renderFrameMaker(container, user) {
     <div class="card-premium">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
         <div>
-          <h2 style="font-size: 22px; font-weight: 800; color: var(--dark); letter-spacing: -0.4px;">📸 JCI 2027 Frame Studio</h2>
+          <h2 style="font-size: 22px; font-weight: 800; color: var(--dark); letter-spacing: -0.4px;">📸 Chapter Frame Studio</h2>
           <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Produce branded member birthday wishes, induction frames, and international day greetings.</p>
         </div>
         <span class="badge" style="background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa;">Photo Compositor</span>
@@ -133,7 +133,7 @@ export function renderFrameMaker(container, user) {
 
   document.getElementById('btn-download-frame').addEventListener('click', () => {
     const link = document.createElement('a');
-    link.download = `JCI_Frame_${Date.now()}.png`;
+    link.download = `Chapter_Frame_${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png', 1.0);
     link.click();
   });
@@ -141,9 +141,9 @@ export function renderFrameMaker(container, user) {
   document.getElementById('btn-whatsapp-frame').addEventListener('click', () => {
     const name = document.getElementById('member-name-input').value;
     const msg = encodeURIComponent(
-      `🎉 *JCI 2027 Greetings to ${name}!* 🌟\n` +
+      `🎉 *Warm Greetings to ${name}!* 🌟\n` +
       `Celebrating leadership and shared impact.\n` +
-      `_From ${user.chapterName || 'JCI Chapter'}_`
+      `_From ${user.chapterName || 'Our Chapter'}_`
     );
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   });

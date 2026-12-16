@@ -1370,7 +1370,7 @@ struct ContactSavedSuccessScreen: View {
 
     private func sendWhatsAppGreeting() {
         let cleanPhone = cardModel.phone.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        let greeting = "Hello \(cardModel.name)! It was a pleasure connecting with you. Let's stay in touch via JCI LEAD360. Best regards from \(chapterName)!"
+        let greeting = "Hello \(cardModel.name)! It was a pleasure connecting with you. Let's stay in touch via Lead 360. Best regards from \(chapterName)!"
         let encoded = greeting.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         if let url = URL(string: "https://wa.me/\(cleanPhone)?text=\(encoded)") {
             UIApplication.shared.open(url)

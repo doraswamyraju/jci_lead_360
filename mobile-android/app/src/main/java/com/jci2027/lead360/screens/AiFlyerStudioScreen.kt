@@ -111,7 +111,7 @@ fun AiFlyerStudioScreen(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text("Generate Custom Event Flyers with AI", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Describe your chapter's vision in plain words. AI will synthesize the backdrop, typography, official JCI crests, and WhatsApp captions.", color = Color(0xFFE2E8F0), fontSize = 12.sp)
+                Text("Describe your chapter's vision in plain words. AI will synthesize the backdrop, typography, official chapter crests, and WhatsApp captions.", color = Color(0xFFE2E8F0), fontSize = 12.sp)
             }
         }
 
@@ -162,8 +162,8 @@ fun AiFlyerStudioScreen(
                         Button(
                             onClick = {
                                 generatedCompositeBitmap?.let { bmp ->
-                                    val file = flyerRenderer.saveBitmapToCache(bmp, "jci_ai_flyer_${System.currentTimeMillis()}.png")
-                                    val caption = generatedCaptionText ?: "🏛️ *$chapterName*\n📢 Official Event Invitation\n\n_Synthesized with JCI LEAD360 AI_"
+                                    val file = flyerRenderer.saveBitmapToCache(bmp, "lead360_ai_flyer_${System.currentTimeMillis()}.png")
+                                    val caption = generatedCaptionText ?: "🏛️ *$chapterName*\n📢 Official Event Invitation\n\n_Synthesized with Lead 360 AI_"
                                     AndroidShareManager.shareToWhatsApp(context, file, caption)
                                 }
                             },
@@ -177,7 +177,7 @@ fun AiFlyerStudioScreen(
                         Button(
                             onClick = {
                                 generatedCompositeBitmap?.let { bmp ->
-                                    flyerRenderer.saveBitmapToCache(bmp, "jci_ai_flyer_${System.currentTimeMillis()}.png")
+                                    flyerRenderer.saveBitmapToCache(bmp, "lead360_ai_flyer_${System.currentTimeMillis()}.png")
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0097D8)),
@@ -348,12 +348,12 @@ fun AiFlyerStudioScreen(
                                     generatedCompositeBitmap = composite
                                     generatedCaptionText = "🏛️ *$chapterName*\n" +
                                             "📢 *${promptText.uppercase()}*\n\n" +
-                                            "You are cordially invited to attend this landmark event of JCI 2027.\n\n" +
+                                            "You are cordially invited to attend this landmark chapter event.\n\n" +
                                             "📅 *Date:* Sunday, 24th Jan 2027 • 6:30 PM\n" +
                                             "📍 *Venue:* Royal Orchid Convention Hall\n" +
                                             "👤 *President:* $presidentName\n\n" +
                                             "_Leadership • Fellowship • Impact_\n" +
-                                            "*JCI LEAD360 AI Platform*"
+                                            "*Lead 360 AI Platform*"
                                     isGenerating = false
                                 }
                             }

@@ -28,7 +28,7 @@ struct JciResourcesView: View {
     }
 
     let categories = [
-        ("logo", "🎨 Official Logo 2026", "Active"),
+        ("logo", "🎨 Official Logo Maker", "Active"),
         ("letterhead", "📄 Letterhead", "Coming Soon"),
         ("visiting_card", "🪪 Visiting Card", "Coming Soon"),
         ("certificate", "🏆 Certificate", "Coming Soon"),
@@ -51,20 +51,20 @@ struct JciResourcesView: View {
                     case 1:
                         ComingSoonResourceCard(
                             emoji: "📄",
-                            title: "Official LO Letterhead Generator",
-                            description: "Automated vector Letterhead creator with chapter logo, president signature zone, and official postal footer conforming to JCI Brand Guidelines 2026.",
+                            title: "Official Chapter Letterhead Generator",
+                            description: "Automated vector Letterhead creator with chapter logo, president signature zone, and official postal footer.",
                             expectedDate: "Q1 2027",
                             features: [
                                 "Single & Double Page Executive Layouts",
                                 "Pre-populated Chapter Executive Roster",
-                                "Zone & National Affiliation Crests",
+                                "Regional & Federation Affiliation Crests",
                                 "Export as High-Resolution Print-Ready PDF"
                             ]
                         )
                     case 2:
                         ComingSoonResourceCard(
                             emoji: "🪪",
-                            title: "Jaycee Visiting Card Kit",
+                            title: "Member Visiting Card Kit",
                             description: "Customized double-sided business card templates incorporating dynamic personal QR code and official chapter branding.",
                             expectedDate: "Q1 2027",
                             features: [
@@ -128,11 +128,11 @@ struct JciResourcesView: View {
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("JCI Resources & Identity Hub")
+                Text("Brand & Resources Hub")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(.jciDeepNavy)
 
-                Text("Official Brand Guidelines 2026 (v1.2) Compliant")
+                Text("Chapter Identity Studio & Governance")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(Color(hex: "0284C7"))
             }
@@ -206,7 +206,7 @@ struct JciResourcesView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.jciDeepNavy)
                     Spacer()
-                    Text("JCI 2026 Standards")
+                    Text("Brand Identity Kit")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 7)
@@ -215,7 +215,7 @@ struct JciResourcesView: View {
                         .cornerRadius(6)
                 }
 
-                Text("Generates official vector brand marks with exact JCI Corporate Identity proportions, concentric shield curves, and Plus Jakarta Sans Bold typography.")
+                Text("Generates official vector brand marks with clean corporate identity proportions and Plus Jakarta Sans Bold typography.")
                     .font(.system(size: 12))
                     .foregroundColor(.jciTextMuted)
 
@@ -240,7 +240,7 @@ struct JciResourcesView: View {
                         .font(.system(size: 10, weight: .black))
                         .foregroundColor(.jciDeepNavy)
 
-                    TextField("e.g. Zone XXVI • India", text: $line2)
+                    TextField("e.g. Region or Network", text: $line2)
                         .font(.system(size: 14, weight: .semibold))
                         .padding(10)
                         .background(Color(hex: "F8FAFC"))
@@ -256,7 +256,7 @@ struct JciResourcesView: View {
                             Text("Secondary Logo Format")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(.jciDeepNavy)
-                            Text("Includes 'Junior Chamber International' subtitle (Page 10)")
+                            Text("Includes organization subtitle line below mark")
                                 .font(.system(size: 10))
                                 .foregroundColor(.jciTextMuted)
                         }
@@ -449,8 +449,8 @@ struct JciResourcesView: View {
     private var governanceDocsView: some View {
         VStack(spacing: 12) {
             let docs = [
-                ("JCI Brand Guidelines 2026 (v1.2)", "Complete corporate identity & logo standards", "paintpalette.fill"),
-                ("JCI Constitution & Policy 2027", "Official governance & bylaws document", "doc.text.fill"),
+                ("Chapter Brand & Typography Guide", "Complete corporate identity & logo standards", "paintpalette.fill"),
+                ("Chapter Constitution & Policy Manual", "Official governance & bylaws document", "doc.text.fill"),
                 ("Chapter Installation Protocol", "Stage management & gavel handover guidelines", "flag.fill"),
                 ("Parliamentary Procedures (Robert's Rules)", "Meeting management & motions reference", "book.closed.fill"),
                 ("Award Bidding Templates", "Templates for Zone & National recognitions", "trophy.fill")
@@ -503,7 +503,7 @@ struct JciResourcesView: View {
 
     private func saveToPhotos(_ image: UIImage, label: String) {
         UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
-        saveAlertMessage = "Official JCI Logo (\(label)) has been saved directly to your iPhone Camera Roll in high resolution."
+        saveAlertMessage = "Chapter Logo (\(label)) has been saved directly to your iPhone Camera Roll in high resolution."
         showSaveAlert = true
     }
 }

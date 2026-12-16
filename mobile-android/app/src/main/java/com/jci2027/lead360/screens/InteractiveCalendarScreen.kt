@@ -82,7 +82,7 @@ fun InteractiveCalendarScreen(
                     fullDate = "Sunday, 31st January 2027 • 11:59 PM",
                     hasFlyer = false,
                     hasInvitation = false,
-                    description = "Official reporting on JCI India national portal for 100% Efficiency points."
+                    description = "Official monthly reporting on Chapter portal for 100% Efficiency points."
                 )
             )
         )
@@ -113,7 +113,7 @@ fun InteractiveCalendarScreen(
                 }
                 Column {
                     Text("Chapter & National Calendar", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
-                    Text("Official JCI 2027 Milestones & 100% Efficiency", fontSize = 11.sp, color = Color(0xFF64748B))
+                    Text("Official Chapter Milestones & 100% Efficiency", fontSize = 11.sp, color = Color(0xFF64748B))
                 }
             }
         }
@@ -144,7 +144,7 @@ fun InteractiveCalendarScreen(
                         Text(currentMonthName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     Surface(shape = RoundedCornerShape(8.dp), color = Color(0x330097D8)) {
-                        Text("JCI 2027", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        Text("LEAD 360", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                 }
             }

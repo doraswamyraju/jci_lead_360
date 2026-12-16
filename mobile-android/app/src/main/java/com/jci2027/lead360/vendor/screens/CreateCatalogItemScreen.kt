@@ -99,7 +99,7 @@ fun CreateCatalogItemScreen(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Product / Service Name *") },
-                        placeholder = { Text("e.g. Official JCI Crystal Award Memento") },
+                        placeholder = { Text("e.g. Official Crystal Award Memento") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -204,7 +204,7 @@ fun CreateCatalogItemScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFFEFF6FF))
                             .clickable {
-                                Toast.makeText(context, "Official JCI Product photo attached", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Chapter Product photo attached", Toast.LENGTH_SHORT).show()
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -241,7 +241,7 @@ fun CreateCatalogItemScreen(
                         price = price.toDoubleOrNull() ?: 0.0,
                         unit = unit.ifBlank { "piece" },
                         leadTime = leadTime.ifBlank { "3-4 Days" },
-                        description = description.ifBlank { "Official JCI customized supply item." },
+                        description = description.ifBlank { "Official customized chapter supply item." },
                         imageUrl = "/assets/logo.png"
                     )
                     Toast.makeText(context, "Product published to catalog!", Toast.LENGTH_SHORT).show()

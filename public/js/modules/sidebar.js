@@ -40,10 +40,10 @@ export function renderSidebar(user, activeModule, onSelectModule) {
       { id: 'flyers', icon: '⚡', label: 'Flyer Studio', badge: '300 DPI' },
       { id: 'celebrations', icon: '🎉', label: 'Celebrations', badge: null },
       { id: 'store', icon: '🛍️', label: 'Vendor Store', badge: null },
-      { id: 'website_portal', icon: '🌐', label: 'LO Website', badge: null },
-      { id: 'resources', icon: '🗂️', label: 'JCI Resources', badge: '2026' },
+      { id: 'website_portal', icon: '🌐', label: 'Chapter Website', badge: null },
+      { id: 'resources', icon: '🗂️', label: 'Brand Resources', badge: 'Kit' },
       { id: 'calendar', icon: '📅', label: 'Calendar', badge: null },
-      { id: 'lgb', icon: '🪪', label: 'LGB & PST', badge: null },
+      { id: 'lgb', icon: '🪪', label: 'Board & Officers', badge: null },
       { id: 'frames', icon: '📸', label: 'Photo Frames', badge: null },
       { id: 'profile', icon: '👤', label: 'Profile & Card', badge: null }
     ];
@@ -54,8 +54,8 @@ export function renderSidebar(user, activeModule, onSelectModule) {
       { id: 'notices', icon: '📢', label: 'Flyer & Notices', badge: null },
       { id: 'celebrations', icon: '🎉', label: 'Celebrations', badge: null },
       { id: 'greetings', icon: '📸', label: 'Photo Frames', badge: null },
-      { id: 'calendar', icon: '📅', label: 'JCI Calendar', badge: null },
-      { id: 'resources', icon: '🗂️', label: 'JCI Resources', badge: null },
+      { id: 'calendar', icon: '📅', label: 'Chapter Calendar', badge: null },
+      { id: 'resources', icon: '🗂️', label: 'Brand Resources', badge: null },
       { id: 'profile', icon: '👤', label: 'Profile & Card', badge: null }
     ];
   }
@@ -124,7 +124,7 @@ export function renderSidebar(user, activeModule, onSelectModule) {
 
       <!-- Bottom Platform Info -->
       <div class="sidebar-hide-collapsed" style="padding: 10px 12px; margin: 10px; border-radius: 10px; background: rgba(0,0,0,0.22); font-size: 11px; color: #64748b; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
-        <div style="color: #94a3b8; font-weight: 600; font-size: 10px; margin-bottom: 2px;">Lead 360 • JCI Tirupati Innovations</div>
+        <div style="color: #94a3b8; font-weight: 600; font-size: 10px; margin-bottom: 2px;">Lead 360 • Chapter Command Center</div>
         <div style="color: #36BBA6; font-size: 9px; font-weight: 700;">● iOS & ANDROID SYNCED</div>
       </div>
     </aside>

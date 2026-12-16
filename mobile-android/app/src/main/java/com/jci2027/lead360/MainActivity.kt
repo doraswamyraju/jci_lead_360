@@ -95,8 +95,8 @@ class MainActivity : ComponentActivity() {
 
                 var token by remember { mutableStateOf<String?>(prefs.getString("auth_token", null)) }
                 var userRole by remember { mutableStateOf(prefs.getString("auth_role", "PRESIDENT") ?: "PRESIDENT") }
-                var userName by remember { mutableStateOf(prefs.getString("auth_name", "JC Doraswamy Raju") ?: "JC Doraswamy Raju") }
-                var userChapter by remember { mutableStateOf(prefs.getString("auth_chapter", "JCI Tirupati Innovations") ?: "JCI Tirupati Innovations") }
+                var userName by remember { mutableStateOf(prefs.getString("auth_name", "Chapter Leader") ?: "Chapter Leader") }
+                var userChapter by remember { mutableStateOf(prefs.getString("auth_chapter", "Partner Chapter") ?: "Partner Chapter") }
                 var currentUserId by remember { mutableStateOf(prefs.getString("auth_user_id", "usr_pres_01") ?: "usr_pres_01") }
 
                 var userPhotoPath by remember { mutableStateOf(prefs.getString("president_photo_path", null)) }
@@ -309,7 +309,7 @@ class MainActivity : ComponentActivity() {
                                             } else {
                                                 Image(
                                                     painter = painterResource(id = R.drawable.lead360_logo),
-                                                    contentDescription = "JCI LEAD360 Official Logo",
+                                                    contentDescription = "Lead 360 Official Logo",
                                                     modifier = Modifier.fillMaxWidth().height(44.dp).padding(6.dp)
                                                 )
                                             }

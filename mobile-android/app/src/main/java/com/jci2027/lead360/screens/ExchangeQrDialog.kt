@@ -312,7 +312,7 @@ fun ExchangeQrDialog(
                             .clickable {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("JCI Digital Card", exchangeUrl))
+                                cm.setPrimaryClip(ClipData.newPlainText("Digital Business Card", exchangeUrl))
                                 copiedLink = true
                                 scope.launch { delay(2200); copiedLink = false }
                             },
@@ -332,15 +332,15 @@ fun ExchangeQrDialog(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 val msg = if (activeEventName != null) {
-                                    "Connect with $userName ($chapterName) at $activeEventName on JCI LEAD360:\n$exchangeUrl"
+                                    "Connect with $userName ($chapterName) at $activeEventName on Lead 360:\n$exchangeUrl"
                                 } else {
-                                    "Connect with $userName ($chapterName) on JCI LEAD360 & exchange digital business cards:\n$exchangeUrl"
+                                    "Connect with $userName ($chapterName) on Lead 360 & exchange digital business cards:\n$exchangeUrl"
                                 }
                                 AndroidShareManager.shareText(
                                     context = context,
                                     text = msg,
-                                    subject = if (activeEventName != null) "JCI Event QR • $activeEventName" else "JCI Digital Business Card",
-                                    chooserTitle = "Share JCI Digital Card"
+                                    subject = if (activeEventName != null) "Event QR • $activeEventName" else "Digital Business Card",
+                                    chooserTitle = "Share Digital Card"
                                 )
                             },
                         color = Color(0xFFE0F2FE),
@@ -364,7 +364,7 @@ fun ExchangeQrDialog(
                                     val ok = AndroidShareManager.saveBitmapToGallery(
                                         context = context,
                                         bitmap = bmp,
-                                        filename = "JCI_QR_${slug}.png",
+                                        filename = "Lead360_QR_${slug}.png",
                                         showToast = false
                                     )
                                     if (ok) {

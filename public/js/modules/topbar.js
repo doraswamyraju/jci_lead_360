@@ -28,9 +28,9 @@ export function renderTopbar(
           </div>
           <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
             <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #36BBA6;"></span>
-            <span>JCI 2027 Command Suite</span>
+            <span>Lead 360 Command Center</span>
             <span class="hide-sm">•</span>
-            <span class="hide-sm" style="color: var(--primary); font-weight: 600;">${escapeHtml(user.zone || 'Zone XXVI')}</span>
+            <span class="hide-sm" style="color: var(--primary); font-weight: 600;">${escapeHtml(user.zone || 'Chapter Suite')}</span>
           </div>
         </div>
       </div>

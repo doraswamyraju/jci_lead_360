@@ -101,7 +101,7 @@ class ContactManager {
 
         // Note with JCI Affiliation & Blood Group
         var noteLines: [String] = [
-            "JCI LEAD360 Verified Chapter Member",
+            "Lead 360 Verified Chapter Member",
             "Chapter: \(member.chapterName ?? chapterName)",
             "Role: \(member.role ?? "Active Member")"
         ]
@@ -155,7 +155,7 @@ class ContactManager {
         if let city = member.city, !city.isEmpty {
             vcard += "\nADR;TYPE=WORK:;;;\(city);;;India"
         }
-        vcard += "\nNOTE:JCI LEAD360 Member • \(member.chapterName ?? chapterName)"
+        vcard += "\nNOTE:Lead 360 Member • \(member.chapterName ?? chapterName)"
         vcard += "\nEND:VCARD"
         return vcard
     }

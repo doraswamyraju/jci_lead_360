@@ -26,7 +26,7 @@ class Lead360FirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "📇 JCI LEAD360"
+            ?: "📇 Lead 360"
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["message"]
             ?: "You have received a new contact exchange!"

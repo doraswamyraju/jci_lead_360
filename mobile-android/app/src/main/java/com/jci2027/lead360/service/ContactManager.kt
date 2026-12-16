@@ -49,7 +49,7 @@ object ContactManager {
         val title = member.designation?.takeIf { it.isNotBlank() } ?: (member.role ?: "Active Member")
 
         val noteLines = mutableListOf(
-            "JCI LEAD360 Verified Chapter Member",
+            "Lead 360 Verified Chapter Member",
             "Chapter: $resolvedChapter",
             "Role: ${member.role?.takeIf { it.isNotBlank() } ?: "Active Member"}"
         )
@@ -93,7 +93,7 @@ object ContactManager {
         val combinedNotes = buildString {
             if (eventTag.isNotBlank()) appendLine("Event: $eventTag")
             if (notes.isNotBlank()) append(notes)
-            if (isBlank()) append("Saved via JCI LEAD360 CardSnap")
+            if (isBlank()) append("Saved via Lead 360 CardSnap")
         }.trim()
 
         saveContactDirect(
@@ -325,7 +325,7 @@ object ContactManager {
             appendLine("ORG:$org")
             appendLine("TITLE:$title")
             if (!member.city.isNullOrBlank()) appendLine("ADR;TYPE=WORK:;;;${member.city};;;India")
-            appendLine("NOTE:JCI LEAD360 Member • $resolvedChapter")
+            appendLine("NOTE:Lead 360 Member • $resolvedChapter")
             append("END:VCARD")
         }
     }

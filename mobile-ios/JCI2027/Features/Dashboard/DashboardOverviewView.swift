@@ -87,9 +87,9 @@ struct DashboardOverviewView: View {
                     HStack(spacing: 8) {
                         // JCI India Flag Pill
                         HStack(spacing: 4) {
-                            Text("🇮🇳")
+                            Text("🏛️")
                                 .font(.system(size: 11))
-                            Text("JCI INDIA")
+                            Text("LEAD 360")
                                 .font(.system(size: 10, weight: .black))
                                 .tracking(1.0)
                                 .foregroundColor(.white)
@@ -200,7 +200,7 @@ struct DashboardOverviewView: View {
                             Text("•")
                                 .foregroundColor(Color(hex: "93C5FD"))
                                 .font(.system(size: 11))
-                            Text("Zone XXVI")
+                            Text("Chapter Network")
                                 .font(.system(size: 11, weight: .medium))
                                 .foregroundColor(Color(hex: "BAE6FD"))
                         }
@@ -220,7 +220,7 @@ struct DashboardOverviewView: View {
                     )
                     HeroExecutiveButton(
                         emoji: "🗂️",
-                        label: "JCI Resources",
+                        label: "Brand Resources",
                         accent: Color.jciShieldTeal,
                         onClick: { onNavigateTab("resources") }
                     )
@@ -427,11 +427,11 @@ struct DashboardOverviewView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text("JCI Official Resources")
+                        Text("Brand & Resources Hub")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundColor(.jciDeepNavy)
 
-                        Text("BRAND 2027")
+                        Text("BRAND KIT")
                             .font(.system(size: 9, weight: .heavy))
                             .foregroundColor(.jciRoyalBlue)
                             .padding(.horizontal, 5)
@@ -569,7 +569,7 @@ struct DashboardOverviewView: View {
                     ExecutiveActionTile(
                         emoji: "⚡",
                         title: "Flyer Studio",
-                        subtitle: "Official JCI templates",
+                        subtitle: "Chapter event templates",
                         accentColor: Color(hex: "0284C7"),
                         onClick: { onNavigateTab("flyers") }
                     )

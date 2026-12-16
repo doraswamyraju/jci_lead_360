@@ -41,7 +41,7 @@ struct InteractiveCalendarView: View {
                 fullDate: "Sunday, 31st January 2027 • 11:59 PM",
                 hasFlyer: false,
                 hasInvitation: false,
-                description: "Official reporting on JCI India national portal for 100% Efficiency points."
+                description: "Official monthly reporting on Chapter portal for 100% Efficiency points."
             )
         ]
     ]
@@ -98,7 +98,7 @@ struct InteractiveCalendarView: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(.jciDeepNavy)
 
-                Text("Official JCI 2027 Milestones & 100% Efficiency")
+                Text("Official Chapter Milestones & 100% Efficiency")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.jciTextMuted)
             }
@@ -126,7 +126,7 @@ struct InteractiveCalendarView: View {
 
             Spacer()
 
-            Text("JCI 2027")
+            Text("LEAD 360")
                 .font(.system(size: 11, weight: .heavy))
                 .foregroundColor(Color(hex: "38BDF8"))
                 .padding(.horizontal, 10)

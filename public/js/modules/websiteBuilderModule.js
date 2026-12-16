@@ -12,7 +12,7 @@ export function renderWebsiteBuilderModule(container, user) {
   const liveUrl = `${window.location.origin}/join/${encodeURIComponent(user.chapterId || slug)}`;
 
   let config = {
-    headline: `Welcome to ${user.chapterName || 'JCI Tirupati Innovations'}`,
+    headline: `Welcome to ${user.chapterName || 'Our Chapter'}`,
     aboutMessage: 'Dedicated to leadership development, active citizenship, and impactful community projects throughout 2027.',
     showProjects: true,
     showBoard: true,

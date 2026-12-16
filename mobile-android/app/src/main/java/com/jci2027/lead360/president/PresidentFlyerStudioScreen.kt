@@ -107,17 +107,17 @@ fun PresidentFlyerStudioScreen(
         mutableStateOf(SimpleDateFormat("EEEE, d MMM yyyy", Locale.US).format(now))
     }
     var selectedTimeString by remember { mutableStateOf("6:30 PM") }
-    var venueText by remember { mutableStateOf("JCI Bhavan, Tirupati") }
-    var chiefGuestText by remember { mutableStateOf("JC Sen. Rajesh Singhania (National President)") }
+    var venueText by remember { mutableStateOf("Chapter Secretariat Hall") }
+    var chiefGuestText by remember { mutableStateOf("Chief Guest Name & Designation") }
     var editablePresidentName by remember(presidentName) { mutableStateOf(presidentName) }
     var editableChapterName by remember(chapterName) { mutableStateOf(chapterName) }
 
     val venuePresets = remember {
         listOf(
-            "JCI Bhavan",
+            "Chapter Secretariat Hall",
             "Hotel Fortune Select Grand Ridge",
-            "Hotel Bliss",
-            "Rotary Hall",
+            "Convention Ballroom",
+            "Chamber Auditorium",
             "Virtual / Zoom Meeting"
         )
     }
@@ -592,11 +592,11 @@ fun PresidentFlyerStudioScreen(
                             val ok = AndroidShareManager.saveBitmapToGallery(
                                 context = context,
                                 bitmap = bmp,
-                                filename = "JCI_Flyer_${System.currentTimeMillis()}.png",
+                                filename = "Lead360_Flyer_${System.currentTimeMillis()}.png",
                                 showToast = false
                             )
                             if (ok) {
-                                saveAlertMessage = "High-resolution 300 DPI flyer (${selectedAspectRatio}) saved to Pictures/JCI_Lead360."
+                                saveAlertMessage = "High-resolution 300 DPI flyer (${selectedAspectRatio}) saved to Pictures/Lead360."
                             }
                         }
                     },
@@ -614,7 +614,7 @@ fun PresidentFlyerStudioScreen(
                 Button(
                     onClick = {
                         compositeBitmap?.let { bmp ->
-                            val file = flyerRenderer.saveBitmapToCache(bmp, "JCI_Official_Flyer.png")
+                            val file = flyerRenderer.saveBitmapToCache(bmp, "Lead360_Official_Flyer.png")
                             val caption = "📢 $eventTitle\n📅 $selectedDateString • $selectedTimeString\n📍 $venueText\n— $editableChapterName"
                             AndroidShareManager.shareToWhatsApp(context, file, caption, "image/png")
                         }
@@ -631,9 +631,9 @@ fun PresidentFlyerStudioScreen(
                 Button(
                     onClick = {
                         compositeBitmap?.let { bmp ->
-                            val file = flyerRenderer.saveBitmapToCache(bmp, "JCI_Official_Flyer.png")
+                            val file = flyerRenderer.saveBitmapToCache(bmp, "Lead360_Official_Flyer.png")
                             val caption = "📢 $eventTitle • $selectedDateString at $venueText — $editableChapterName"
-                            AndroidShareManager.shareFile(context, file, caption, "image/png", "Share JCI Official Flyer")
+                            AndroidShareManager.shareFile(context, file, caption, "image/png", "Share Chapter Event Flyer")
                         }
                     },
                     enabled = compositeBitmap != null,

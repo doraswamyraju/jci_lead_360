@@ -99,10 +99,10 @@ fun VendorStoreScreen(
 
     val displayItems = catalogItems.ifEmpty {
         listOf(
-            CatalogItem("cat_01", "JCI Crystal Memento", "Mementoes", 1250.0, "piece", "Premium crystal memento with JCI logo engraving. Ideal for installations, awards and recognitions.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_memento.png", leadTime = "3-4 Days", vendorName = "Rs Creations"),
+            CatalogItem("cat_01", "Chapter Crystal Memento", "Mementoes", 1250.0, "piece", "Premium crystal memento with custom chapter logo engraving. Ideal for installations, awards and recognitions.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_memento.png", leadTime = "3-4 Days", vendorName = "Rs Creations"),
             CatalogItem("cat_02", "Banners & Standees", "Banners", 1450.0, "unit", "Star flex heavy duty roll-up standees (6x3 ft) with metal hardware & zip carry case.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_banner.png", leadTime = "24 Hours", vendorName = "Rs Creations"),
             CatalogItem("cat_03", "Brochures & Flyers", "Brochures", 8.5, "piece", "170 GSM art paper tri-fold brochures with glossy lamination for chapter events.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_brochure.png", leadTime = "2 Days", vendorName = "Rs Creations"),
-            CatalogItem("cat_04", "Apparel & Merchandise", "Merchandise", 450.0, "piece", "Official JCI dry-fit collared polo t-shirt with embroidered crest on chest.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_apparel.png", leadTime = "5 Days", vendorName = "Rs Creations")
+            CatalogItem("cat_04", "Apparel & Merchandise", "Merchandise", 450.0, "piece", "Official chapter dry-fit collared polo t-shirt with embroidered crest on chest.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_apparel.png", leadTime = "5 Days", vendorName = "Rs Creations")
         )
     }
 
@@ -298,7 +298,7 @@ fun VendorStoreScreen(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        item.description.ifEmpty { "Official JCI certified procurement merchandise." },
+                                        item.description.ifEmpty { "Official chapter certified procurement merchandise." },
                                         fontSize = 12.sp,
                                         color = Color(0xFF64748B),
                                         maxLines = 2
@@ -515,7 +515,7 @@ fun InteractiveCustomizerDialog(
                         }
                         Button(
                             onClick = {
-                                val msg = "Hello ${item.vendorName}! Requesting an official JCI quote for $quantity x ${item.name} (${customChapter}).\nEvent: $customEvent\nDelivery: $deliveryAddress\nNotes: $customNotes"
+                                val msg = "Hello ${item.vendorName}! Requesting a chapter quote for $quantity x ${item.name} (${customChapter}).\nEvent: $customEvent\nDelivery: $deliveryAddress\nNotes: $customNotes"
                                 AndroidShareManager.openWhatsAppChat(context, null, msg)
                             },
                             modifier = Modifier.weight(1.1f),

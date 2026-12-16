@@ -20,18 +20,18 @@ struct LoginView: View {
                     Spacer(minLength: 40)
 
                     // Brand Logo & Header
-                    VStack(spacing: 12) {
-                        Image(systemName: "shield.fill")
+                    VStack(spacing: 14) {
+                        Image("lead360_logo")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 56, height: 56)
-                            .foregroundStyle(JciGradients.shield)
+                            .frame(maxWidth: 250, maxHeight: 90)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .cornerRadius(18)
+                            .shadow(color: Color.black.opacity(0.28), radius: 14, x: 0, y: 8)
 
-                        Text("Lead 360")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
-
-                        Text("Digital Support for JCI Leaders • Powered by JCI Tirupati Innovations")
+                        Text("Universal Chapter Leadership & Member Engagement Suite")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.white.opacity(0.85))
                             .multilineTextAlignment(.center)
@@ -152,8 +152,8 @@ struct LoginView: View {
                     isLoading = false
                     if let token = response.token, let user = response.user {
                         let role = user.role ?? "PRESIDENT"
-                        let name = user.name ?? "JC Leader"
-                        let chapter = user.chapterName ?? "JCI Chapter"
+                        let name = user.name ?? "Chapter Leader"
+                        let chapter = user.chapterName ?? "Partner Chapter"
                         let userId = user.id ?? "usr_pres_01"
                         let photoUrl = user.photoUrl
                         if let photoUrl = photoUrl {

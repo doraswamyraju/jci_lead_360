@@ -33,8 +33,8 @@ struct JCI2027App: App {
 
     @State private var token: String? = UserDefaults.standard.string(forKey: "auth_token")
     @State private var userRole: String = UserDefaults.standard.string(forKey: "auth_role") ?? "PRESIDENT"
-    @State private var userName: String = UserDefaults.standard.string(forKey: "auth_name") ?? "JC Doraswamy Raju"
-    @State private var userChapter: String = UserDefaults.standard.string(forKey: "auth_chapter") ?? "JCI Tirupati Innovations"
+    @State private var userName: String = UserDefaults.standard.string(forKey: "auth_name") ?? "Chapter Leader"
+    @State private var userChapter: String = UserDefaults.standard.string(forKey: "auth_chapter") ?? "Partner Chapter"
     @State private var userId: String = UserDefaults.standard.string(forKey: "auth_user_id") ?? "usr_pres_01"
     @State private var userPhotoUrl: String? = UserDefaults.standard.string(forKey: "auth_photo_url")
 

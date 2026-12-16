@@ -15,7 +15,7 @@ export function renderFrameStudio(container, onSavedCallback) {
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
         <div>
           <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Frame Title</label>
-          <input type="text" id="frm-title" class="form-control" placeholder="e.g. JCI 2027 Birthday Frame" required />
+          <input type="text" id="frm-title" class="form-control" placeholder="e.g. Chapter Birthday Frame" required />
         </div>
         <div>
           <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Mask Shape</label>

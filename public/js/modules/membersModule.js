@@ -60,8 +60,8 @@ export function renderMembersModule(container, user, { onNavigate, onOpenCelebra
     const vcf = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${m.name || 'JCI Member'}`,
-      `ORG:${m.businessName || m.chapterName || 'JCI Chapter'}`,
+      `FN:${m.name || 'Chapter Member'}`,
+      `ORG:${m.businessName || m.chapterName || 'Partner Chapter'}`,
       `TITLE:${m.designation || m.role || 'Member'}`,
       m.phone ? `TEL;TYPE=CELL:${m.phone}` : '',
       m.email ? `EMAIL:${m.email}` : '',
@@ -102,7 +102,7 @@ export function renderMembersModule(container, user, { onNavigate, onOpenCelebra
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div>
               <h2 style="font-size:21px; font-weight:800; color:#0F182E;">👥 Members & Chapter Networking</h2>
-              <p style="font-size:12.5px; color:#64748B;">${escapeHtml(user.chapterName || 'JCI Chapter')} • ${members.length} total members</p>
+              <p style="font-size:12.5px; color:#64748B;">${escapeHtml(user.chapterName || 'Partner Chapter')} • ${members.length} total members</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="mem-btn-copy-join" style="background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; padding:9px 14px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">🔗 Copy Join Link</button>
@@ -256,7 +256,7 @@ export function renderMembersModule(container, user, { onNavigate, onOpenCelebra
 
     if (qrMember) {
       const qrCanvas = container.querySelector('#mem-qr-canvas');
-      const vcfPayload = `BEGIN:VCARD\nVERSION:3.0\nFN:${qrMember.name}\nORG:${qrMember.businessName || qrMember.chapterName || 'JCI'}\nTEL:${qrMember.phone || ''}\nEMAIL:${qrMember.email || ''}\nEND:VCARD`;
+      const vcfPayload = `BEGIN:VCARD\nVERSION:3.0\nFN:${qrMember.name}\nORG:${qrMember.businessName || qrMember.chapterName || 'Chapter Member'}\nTEL:${qrMember.phone || ''}\nEMAIL:${qrMember.email || ''}\nEND:VCARD`;
       renderQrToCanvas(qrCanvas, vcfPayload, 420);
       container.querySelector('#mem-qr-close')?.addEventListener('click', () => {
         qrMember = null;

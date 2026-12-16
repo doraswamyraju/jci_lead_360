@@ -65,7 +65,7 @@ app.get('/card/:userId/vcf', async (req, res) => {
   const vCardData = await buildLeaderVCard(user, chapter, String(req.query.event || '').trim());
 
   res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="${(user.name || 'JCI_Leader').replace(/\s+/g, '_')}_JCI.vcf"`);
+  res.setHeader('Content-Disposition', `attachment; filename="${(user.name || 'Leader').replace(/\s+/g, '_')}_Contact.vcf"`);
   res.send(vCardData);
 });
 
@@ -78,7 +78,7 @@ app.get('/card/:userId?', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
-    app: 'JCI LEAD360',
+    app: 'Lead 360',
     port: PORT,
     timestamp: new Date().toISOString()
   });
@@ -98,7 +98,7 @@ seedInitialData();
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`===============================================`);
-  console.log(`🚀 JCI LEAD360 Server running on port ${PORT}`);
+  console.log(`🚀 Lead 360 Server running on port ${PORT}`);
   console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
   console.log(`🌐 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`===============================================`);

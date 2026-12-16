@@ -31,12 +31,12 @@ struct VendorStoreView: View {
         [
             CatalogItem(
                 id: "cat_01",
-                name: "JCI Crystal Memento",
+                name: "Chapter Crystal Memento",
                 category: "Mementoes",
                 price: 1250.0,
                 unit: "piece",
                 leadTime: "3-4 Days",
-                description: "Premium crystal memento with JCI logo engraving. Ideal for installations, awards and recognitions.",
+                description: "Premium crystal memento with custom chapter logo engraving. Ideal for installations, awards and recognitions.",
                 imageUrl: "/assets/item_memento.png",
                 vendorName: "Rs Creations"
             ),
@@ -69,7 +69,7 @@ struct VendorStoreView: View {
                 price: 450.0,
                 unit: "piece",
                 leadTime: "5 Days",
-                description: "Official JCI dry-fit collared polo t-shirt with embroidered crest on chest.",
+                description: "Official chapter dry-fit collared polo t-shirt with embroidered crest on chest.",
                 imageUrl: "/assets/item_apparel.png",
                 vendorName: "Rs Creations"
             )
@@ -300,7 +300,7 @@ struct StoreProductCard: View {
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.jciDeepNavy)
 
-                Text(item.description.isEmpty ? "Official JCI certified procurement merchandise." : item.description)
+                Text(item.description.isEmpty ? "Official chapter certified procurement merchandise." : item.description)
                     .font(.system(size: 12))
                     .foregroundColor(.jciTextMuted)
                     .lineLimit(2)
@@ -359,7 +359,7 @@ struct InteractiveStoreCustomizerSheet: View {
 
     @State private var quantity = 1
     @State private var customInstructions = ""
-    @State private var deliveryAddress = "Chapter Secretariat, JCI Bhavan"
+    @State private var deliveryAddress = "Chapter Secretariat Hall"
     @State private var isPlacingOrder = false
     @State private var orderSuccessAlert = false
     @State private var showShareSheet = false
@@ -483,7 +483,7 @@ struct InteractiveStoreCustomizerSheet: View {
                             Text("Customization Notes / Instructions")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(.jciDeepNavy)
-                            TextField("e.g. Include President Name, Zone XXVI Logo", text: $customInstructions)
+                            TextField("e.g. Include President Name, Chapter Logo", text: $customInstructions)
                                 .font(.system(size: 13))
                                 .padding(10)
                                 .background(Color(hex: "F8FAFC"))
@@ -586,7 +586,7 @@ struct InteractiveStoreCustomizerSheet: View {
             chapterName: chapterName,
             customerName: "President",
             phone: "+91 98765 43210",
-            email: "president@jcitirupati.com",
+            email: "president@chapter.org",
             deliveryAddress: deliveryAddress,
             notes: customInstructions,
             items: [OrderItemRequest(itemId: item.id, name: item.name, quantity: quantity, price: item.price)],

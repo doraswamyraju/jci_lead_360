@@ -10,7 +10,7 @@ struct VendorAppContainerView: View {
                 VStack(spacing: 20) {
                     Text("Official Partner Portal")
                         .font(.system(size: 20, weight: .bold))
-                    Text("Manage orders, quotes, and fulfillment for JCI chapters.")
+                    Text("Manage orders, quotes, and fulfillment for partner chapters.")
                         .font(.system(size: 13))
                         .foregroundColor(.jciTextMuted)
                     Spacer()
@@ -43,7 +43,7 @@ struct VendorAppContainerView: View {
 
             NavigationStack {
                 List {
-                    Text("Order #10248 • JCI Tirupati Innovations (₹48,500)")
+                    Text("Order #10248 • Partner Chapter (₹48,500)")
                 }
                 .navigationTitle("Orders")
             }

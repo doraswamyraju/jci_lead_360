@@ -147,7 +147,7 @@ fun FramesScreen(onBack: () -> Unit = {}) {
             }
             Column {
                 Text("Photo Frames", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
-                Text("Official JCI 2027 Greeting Overlays", fontSize = 11.sp, color = Color(0xFF64748B))
+                Text("Official Chapter Greeting Overlays", fontSize = 11.sp, color = Color(0xFF64748B))
             }
         }
 
@@ -157,8 +157,8 @@ fun FramesScreen(onBack: () -> Unit = {}) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFF091322))
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Text("📸 JCI Photo Frame Maker", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Select official JCI 2027 photo frames for birthdays, greetings & achievements.", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                Text("📸 Chapter Photo Frame Maker", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Select official chapter photo frames for birthdays, greetings & achievements.", color = Color(0xFF94A3B8), fontSize = 12.sp)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -276,11 +276,11 @@ fun ProfileScreen(
 
     var presidentNameInput by remember { mutableStateOf(prefs.getString("auth_name", name) ?: name) }
     var presidentPhone by remember { mutableStateOf(prefs.getString("auth_phone", "+91 98765 43210") ?: "+91 98765 43210") }
-    var presidentEmail by remember { mutableStateOf(prefs.getString("saved_email", "president@jcitirupati.com") ?: "president@jcitirupati.com") }
+    var presidentEmail by remember { mutableStateOf(prefs.getString("saved_email", "president@chapter.org") ?: "president@chapter.org") }
 
     var chapterNameInput by remember { mutableStateOf(prefs.getString("auth_chapter", chapterName) ?: chapterName) }
-    var chapterZone by remember { mutableStateOf(prefs.getString("chapter_zone", "Zone XXVI") ?: "Zone XXVI") }
-    var chapterEmail by remember { mutableStateOf(prefs.getString("chapter_email", "info@jcitirupati.com") ?: "info@jcitirupati.com") }
+    var chapterZone by remember { mutableStateOf(prefs.getString("chapter_zone", "Chapter Network") ?: "Chapter Network") }
+    var chapterEmail by remember { mutableStateOf(prefs.getString("chapter_email", "info@chapter.org") ?: "info@chapter.org") }
     var chapterPhone by remember { mutableStateOf(prefs.getString("chapter_phone", "+91 98765 43210") ?: "+91 98765 43210") }
 
     var isSaving by remember { mutableStateOf(false) }
@@ -481,7 +481,7 @@ fun ProfileScreen(
             }
             Column {
                 Text("President Profile & Settings", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F172A))
-                Text("Official JCI Digital ID & Chapter Parameters", fontSize = 11.sp, color = Color(0xFF64748B))
+                Text("Official Digital ID & Chapter Parameters", fontSize = 11.sp, color = Color(0xFF64748B))
             }
         }
 
@@ -553,7 +553,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(14.dp))
                 OutlinedTextField(value = chapterNameInput, onValueChange = { chapterNameInput = it }, label = { Text("Chapter Organization Name") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
                 Spacer(modifier = Modifier.height(10.dp))
-                OutlinedTextField(value = chapterZone, onValueChange = { chapterZone = it }, label = { Text("JCI Zone / Region") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
+                OutlinedTextField(value = chapterZone, onValueChange = { chapterZone = it }, label = { Text("Zone / Region") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedTextField(value = chapterEmail, onValueChange = { chapterEmail = it }, label = { Text("Chapter Official Email") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
                 Spacer(modifier = Modifier.height(10.dp))
@@ -817,12 +817,12 @@ fun JciDigitalBusinessCard(
                             Spacer(Modifier.width(10.dp))
                         } else {
                             Surface(color = JciColors.BrandBlue2026, shape = RoundedCornerShape(6.dp)) {
-                                Text("JCI", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                                Text("L360", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                             }
                             Spacer(Modifier.width(8.dp))
                         }
                         Column {
-                            Text("Junior Chamber International", color = Color(0xFF64748B), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                            Text("Chapter Command Center", color = Color(0xFF64748B), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
                             Text(chapterName, color = Color(0xFF0F172A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         }
                     }
@@ -868,7 +868,7 @@ fun JciDigitalBusinessCard(
                             Text(role, color = JciColors.BrandBlue2026, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
                             Surface(color = Color(0xFFDCFCE7), shape = RoundedCornerShape(4.dp), border = BorderStroke(1.dp, Color(0xFF86EFAC))) {
-                                Text("MEMBER ID: JCI-2027-${presidentName.take(3).uppercase()}", color = Color(0xFF15803D), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                Text("MEMBER ID: L360-${presidentName.take(3).uppercase()}", color = Color(0xFF15803D), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                         }
                     }

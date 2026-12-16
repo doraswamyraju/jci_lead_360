@@ -40,7 +40,7 @@ export function renderProjectsModule(container, user) {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
           <div>
             <h2 style="font-size:22px; font-weight:800; color:#0F172A;">🚀 Projects & Chapter KPIs</h2>
-            <p style="font-size:13px; color:#64748B; margin-top:4px;">${escapeHtml(user.chapterName || 'JCI Chapter')} • 4 JCI Areas of Opportunity</p>
+            <p style="font-size:13px; color:#64748B; margin-top:4px;">${escapeHtml(user.chapterName || 'Partner Chapter')} • 4 Chapter Areas of Opportunity</p>
           </div>
           <button id="btn-toggle-add-proj" style="background:linear-gradient(90deg,#005BAA,#0097D8); color:#fff; border:none; padding:10px 18px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;">
             ${showAddForm ? '✕ Close' : '+ Add Project'}

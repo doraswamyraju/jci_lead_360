@@ -28,7 +28,7 @@ const BUILTIN_MONTH_EVENTS = {
     category: '🏛️ Compliance Deadline',
     fullDate: 'Sunday, 31st January 2027 • 11:59 PM',
     hasFlyer: false,
-    description: 'Official reporting on JCI India national portal for 100% Efficiency points.'
+    description: 'Official monthly reporting on Chapter portal for 100% Efficiency points.'
   }
 };
 

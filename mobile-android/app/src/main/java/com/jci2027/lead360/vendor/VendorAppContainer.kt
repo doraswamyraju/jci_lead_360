@@ -46,12 +46,12 @@ fun VendorAppContainer(
             listOf(
                 CatalogItem(
                     id = "cat_01",
-                    name = "JCI Crystal Memento",
+                    name = "Chapter Crystal Memento",
                     category = "Mementoes",
                     price = 1250.0,
                     unit = "piece",
                     leadTime = "3-4 Days",
-                    description = "Premium crystal memento with JCI logo engraving. Ideal for installations, awards and recognitions.",
+                    description = "Premium crystal memento with custom chapter logo engraving. Ideal for installations, awards and recognitions.",
                     productCountInCat = 28
                 ),
                 CatalogItem(
@@ -81,7 +81,7 @@ fun VendorAppContainer(
                     price = 450.0,
                     unit = "piece",
                     leadTime = "5 Days",
-                    description = "Official JCI dry-fit collared polo t-shirt with embroidered crest on chest.",
+                    description = "Official chapter dry-fit collared polo t-shirt with embroidered crest on chest.",
                     productCountInCat = 10
                 )
             )

@@ -29,7 +29,7 @@ export function renderVendorDashboard(container, user, activeSubmodule = 'overvi
               <h2 style="font-size: 18px; font-weight: 800; color: var(--dark); margin: 0;">${user.businessName || user.name || 'Rs Creations'}</h2>
               <span style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 20px; border: 1px solid #bbf7d0;">✓ Approved Vendor</span>
             </div>
-            <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Official Supply Partner • JCI India Zone IV</p>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Official Supply Partner • Lead 360 Network</p>
           </div>
         </div>
 
@@ -151,8 +151,8 @@ async function renderOverviewTab(container, user, token, onNavigate) {
             <span style="font-size: 20px;">👋</span>
             <span style="font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #38bdf8; text-transform: uppercase;">Hello, ${user.name}</span>
           </div>
-          <h1 style="font-size: 26px; font-weight: 900; margin: 0 0 10px 0; letter-spacing: -0.5px;">Supply JCI Materials for Chapters & Events</h1>
-          <p style="font-size: 14px; color: #e2e8f0; margin: 0; line-height: 1.5;">Direct procurement gateway connecting official vendor inventory with 50+ JCI chapters for Installation kits, trophies, banners, and merchandise.</p>
+          <h1 style="font-size: 26px; font-weight: 900; margin: 0 0 10px 0; letter-spacing: -0.5px;">Supply Branded Materials for Chapters & Events</h1>
+          <p style="font-size: 14px; color: #e2e8f0; margin: 0; line-height: 1.5;">Direct procurement gateway connecting official vendor inventory with 50+ partner chapters for Installation kits, trophies, banners, and merchandise.</p>
           
           <div style="display: flex; gap: 16px; margin-top: 18px; flex-wrap: wrap;">
             <span style="font-size: 12px; background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-weight: 700;">✓ Mementoes</span>
@@ -417,7 +417,7 @@ async function renderCatalogTab(container, user, token) {
             <div>
               <div style="font-weight: 800; font-size: 15px; color: var(--dark); margin-bottom: 4px;">${item.name}</div>
               <div style="font-size: 12px; color: #64748b; line-height: 1.4; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                ${item.description || 'Official approved JCI specification item with customization options.'}
+                ${item.description || 'Official approved chapter specification item with customization options.'}
               </div>
             </div>
 
@@ -683,7 +683,7 @@ async function renderRfqsTab(container, user, token) {
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
           <div>
             <h2 style="font-size: 18px; font-weight: 800; color: var(--dark); margin: 0;">Requests for Quote (RFQs)</h2>
-            <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Custom event requirements submitted by JCI Chapter Presidents</p>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Custom event requirements submitted by Chapter Presidents</p>
           </div>
           <button id="btn-create-quote-custom" style="background: #0097D8; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;">
             <span>➕</span> Create Custom Quote
@@ -859,7 +859,7 @@ function renderProfileTab(container, user, token) {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--dark); margin: 0;">${user.businessName || user.name || 'Rs Creations'}</h2>
               <span style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 20px; border: 1px solid #bbf7d0;">✓ Approved Partner</span>
             </div>
-            <p style="font-size: 13px; color: var(--text-muted); margin: 2px 0 0 0;">Official Vendor Partner • JCI India Zone IV</p>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 2px 0 0 0;">Official Vendor Partner • Lead 360 Network</p>
           </div>
         </div>
         <span style="font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 6px 14px; border-radius: 8px; border: 1px solid #bae6fd;">Verified Vendor ID: ${user.id || 'usr_vnd_01'}</span>
@@ -893,7 +893,7 @@ function renderProfileTab(container, user, token) {
 
         <div style="grid-column: 1 / -1;">
           <label style="font-size: 12px; font-weight: 800; color: #334155; display: block; margin-bottom: 6px;">Service Delivery Areas (Chapters / Districts)</label>
-          <input type="text" id="prof-areas" class="form-control" value="${user.serviceAreas || 'Tirupati, Chittoor, Nellore, Kadapa, Ananthapur & Zone IV'}" />
+          <input type="text" id="prof-areas" class="form-control" value="${user.serviceAreas || 'Regional & National Chapters'}" />
         </div>
 
         <!-- Bank Account Settlement Details -->
@@ -1291,8 +1291,8 @@ function openCustomQuoteModal(token, onQuoteCreated) {
 
         <form id="form-custom-quote" style="padding: 22px; display: flex; flex-direction: column; gap: 14px;">
           <div>
-            <label style="font-size: 12px; font-weight: 800; color: #334155; display: block; margin-bottom: 4px;">Select JCI Chapter *</label>
-            <input type="text" id="cq-chapter" class="form-control" placeholder="e.g. JCI Tirupati Innovations" required />
+            <label style="font-size: 12px; font-weight: 800; color: #334155; display: block; margin-bottom: 4px;">Select Chapter *</label>
+            <input type="text" id="cq-chapter" class="form-control" placeholder="e.g. Metro Chapter" required />
           </div>
 
           <div>

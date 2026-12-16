@@ -47,7 +47,7 @@ object AndroidShareManager {
             try {
                 context.startActivity(intent)
             } catch (e: Exception) {
-                shareFile(context, imageFile, caption, mimeType, "Share via JCI LEAD360")
+                shareFile(context, imageFile, caption, mimeType, "Share via Lead 360")
             }
         } catch (e: Exception) {
             Toast.makeText(context, "Sharing failed: ${e.localizedMessage ?: "Unknown error"}", Toast.LENGTH_LONG).show()
@@ -59,7 +59,7 @@ object AndroidShareManager {
         file: File,
         caption: String = "",
         mimeType: String = "image/png",
-        chooserTitle: String = "Share via JCI LEAD360"
+        chooserTitle: String = "Share via Lead 360"
     ) {
         try {
             val uri: Uri = FileProvider.getUriForFile(
@@ -87,8 +87,8 @@ object AndroidShareManager {
     fun shareText(
         context: Context,
         text: String,
-        subject: String = "JCI LEAD360",
-        chooserTitle: String = "Share via JCI LEAD360"
+        subject: String = "Lead 360",
+        chooserTitle: String = "Share via Lead 360"
     ) {
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -152,7 +152,7 @@ object AndroidShareManager {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
                     put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/JCI_Lead360")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Lead360")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
@@ -165,13 +165,13 @@ object AndroidShareManager {
                     contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
                     resolver.update(uri, contentValues, null, null)
                     if (showToast) {
-                        Toast.makeText(context, "Saved to Pictures/JCI_Lead360: $filename", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Saved to Pictures/Lead360: $filename", Toast.LENGTH_SHORT).show()
                     }
                     true
                 } else false
             } else {
                 val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-                val jciDir = File(picturesDir, "JCI_Lead360").apply { mkdirs() }
+                val jciDir = File(picturesDir, "Lead360").apply { mkdirs() }
                 val file = File(jciDir, filename)
                 FileOutputStream(file).use { out ->
                     exportBitmap.compress(format, quality, out)
@@ -207,7 +207,7 @@ object AndroidShareManager {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
                     put(MediaStore.MediaColumns.MIME_TYPE, "image/svg+xml")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/JCI_Lead360")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Lead360")
                 }
                 val resolver = context.contentResolver
                 val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
@@ -216,12 +216,12 @@ object AndroidShareManager {
                         out.write(svgContent.toByteArray(Charsets.UTF_8))
                     }
                     if (showToast) {
-                        Toast.makeText(context, "Saved SVG to Downloads/JCI_Lead360: $filename", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Saved SVG to Downloads/Lead360: $filename", Toast.LENGTH_SHORT).show()
                     }
                 }
             } else {
                 val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val jciDir = File(downloadsDir, "JCI_Lead360").apply { mkdirs() }
+                val jciDir = File(downloadsDir, "Lead360").apply { mkdirs() }
                 val file = File(jciDir, filename)
                 file.writeText(svgContent, Charsets.UTF_8)
                 if (showToast) {

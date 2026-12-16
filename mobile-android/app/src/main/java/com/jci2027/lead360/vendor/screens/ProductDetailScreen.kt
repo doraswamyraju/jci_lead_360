@@ -168,7 +168,7 @@ fun ProductDetailScreen(
                                 ) {
                                     Text("🛡️", fontSize = 12.sp)
                                     Text(
-                                        "OFFICIAL JCI PRODUCT",
+                                        "VERIFIED CHAPTER PRODUCT",
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 10.sp,
                                         color = royalBlue

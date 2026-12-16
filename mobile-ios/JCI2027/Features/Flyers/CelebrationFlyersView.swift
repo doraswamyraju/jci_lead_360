@@ -947,12 +947,12 @@ struct CelebrationFlyersView: View {
     }
 
     private var celebrationShareMessage: String {
-        guard let member = selectedMember else { return "JCI Celebration Wishes" }
+        guard let member = selectedMember else { return "Chapter Celebration Wishes" }
         if selectedTab == 0 {
-            return "🎉 Warm Birthday Wishes to \(member.name) from President JC \(presidentName) and all members of \(chapterName)!"
+            return "🎉 Warm Birthday Wishes to \(member.name) from President \(presidentName) and all members of \(chapterName)!"
         } else {
             let spouse = member.spouseName ?? "Spouse"
-            return "💍 Heartiest Wedding Anniversary Wishes to \(member.name) & \(spouse) from President JC \(presidentName) and the entire \(chapterName) family!"
+            return "💍 Heartiest Wedding Anniversary Wishes to \(member.name) & \(spouse) from President \(presidentName) and the entire \(chapterName) family!"
         }
     }
 

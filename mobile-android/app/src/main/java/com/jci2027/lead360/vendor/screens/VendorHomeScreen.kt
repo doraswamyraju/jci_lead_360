@@ -68,13 +68,13 @@ fun VendorHomeScreen(
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "JCI ",
+                                    "LEAD ",
                                     color = Color.White,
                                     fontWeight = FontWeight.Black,
                                     fontSize = 18.sp
                                 )
                                 Text(
-                                    "LEAD360",
+                                    "360",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp
@@ -169,7 +169,7 @@ fun VendorHomeScreen(
                                 Text("✨", fontSize = 14.sp)
                             }
                             Text(
-                                "JCI Approved Vendor",
+                                "Verified Chapter Vendor",
                                 fontSize = 12.sp,
                                 color = Color(0xFF10B981),
                                 fontWeight = FontWeight.SemiBold
@@ -216,7 +216,7 @@ fun VendorHomeScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Supply JCI Materials",
+                                "Supply Chapter Materials",
                                 color = Color.White,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 17.sp

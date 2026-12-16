@@ -36,15 +36,14 @@ import com.jci2027.lead360.theme.JciColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JciResourcesScreen(
-    chapterName: String = "JCI Tirupati",
+    chapterName: String = "Partner Chapter",
     onBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedCategory by remember { mutableStateOf(0) }
 
-    // 5 Official Tabs matching iOS JciResourcesView.swift
     val categories = listOf(
-        ResourceCategory("logo", "🎨 Official Logo 2026", "Active"),
+        ResourceCategory("logo", "🎨 Official Logo Maker", "Active"),
         ResourceCategory("letterhead", "📄 Letterhead", "Soon"),
         ResourceCategory("visiting_card", "🪪 Visiting Card", "Soon"),
         ResourceCategory("certificate", "🏆 Certificate", "Soon"),
@@ -52,7 +51,7 @@ fun JciResourcesScreen(
     )
 
     val logoGenerator = remember { JciLogoGenerator(context) }
-    var line1 by remember { mutableStateOf(chapterName.removePrefix("JCI ").trim().ifBlank { "Tirupati" }) }
+    var line1 by remember { mutableStateOf(chapterName.trim().ifBlank { "My Chapter" }) }
     var line2 by remember { mutableStateOf("") }
     var isSecondaryLogo by remember { mutableStateOf(false) }
     var isTransparentBg by remember { mutableStateOf(false) }
@@ -64,13 +63,13 @@ fun JciResourcesScreen(
                 title = {
                     Column {
                         Text(
-                            "JCI Resources & Identity Hub",
+                            "Brand & Resources Hub",
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
                             color = Color(0xFF0F172A)
                         )
                         Text(
-                            "Official Brand Guidelines 2026 (v1.2) Compliant",
+                            "Chapter Identity Studio & Governance",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF0284C7)
@@ -173,7 +172,7 @@ fun JciResourcesScreen(
                                         shape = RoundedCornerShape(20.dp)
                                     ) {
                                         Text(
-                                            "JCI 2026 Standards",
+                                            "Brand Identity Kit",
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color(0xFF0284C7),
@@ -183,7 +182,7 @@ fun JciResourcesScreen(
                                 }
 
                                 Text(
-                                    text = "Generates official Plus Jakarta Sans & PMS-accurate JCI vector lockups (PNG, JPG & SVG).",
+                                    text = "Generates official Plus Jakarta Sans vector lockups (PNG, JPG & SVG).",
                                     fontSize = 12.sp,
                                     color = Color(0xFF64748B)
                                 )
@@ -215,7 +214,7 @@ fun JciResourcesScreen(
                                     OutlinedTextField(
                                         value = line2,
                                         onValueChange = { line2 = it },
-                                        placeholder = { Text("e.g. Innovations or Zone XXVI") },
+                                        placeholder = { Text("e.g. Region or Network") },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(10.dp)
@@ -238,7 +237,7 @@ fun JciResourcesScreen(
                                             color = Color(0xFF0F172A)
                                         )
                                         Text(
-                                            "Includes 'Junior Chamber International' subtitle (Page 10)",
+                                            "Includes organization subtitle line below mark",
                                             fontSize = 11.sp,
                                             color = Color(0xFF64748B)
                                         )
@@ -493,11 +492,11 @@ fun JciResourcesScreen(
                     ComingSoonResourceCard(
                         emoji = "📄",
                         title = "Official Chapter Letterhead Generator",
-                        description = "Automated high-resolution PDF & DOCX executive chapter letterhead with official JCI crest, President signature line, secretary contact footer, and tax ID fields.",
+                        description = "Automated high-resolution PDF & DOCX executive chapter letterhead with official chapter crest, President signature line, secretary contact footer, and tax ID fields.",
                         expectedDate = "Phase 2 Rollout • December 2026",
                         features = listOf(
                             "Formal Presidential Communication Template",
-                            "Official Chapter Crest & Zone Lockup",
+                            "Official Chapter Crest & Region Lockup",
                             "Digital Signature & Stamp Placement",
                             "One-Click Export to PDF & Word Format"
                         )
@@ -506,13 +505,13 @@ fun JciResourcesScreen(
                 2 -> {
                     ComingSoonResourceCard(
                         emoji = "🪪",
-                        title = "JCI Visiting Card & Business Badge Generator",
-                        description = "Standard 3.5\" x 2\" print-ready corporate identity business card generator with dynamic reciprocal QR code, LO officer titles, and dual-sided layout.",
+                        title = "Member Visiting Card & Business Badge Generator",
+                        description = "Standard 3.5\" x 2\" print-ready corporate identity business card generator with dynamic reciprocal QR code, officer titles, and dual-sided layout.",
                         expectedDate = "Phase 2 Rollout • December 2026",
                         features = listOf(
                             "Front & Back Print-Ready PDF (300 DPI with Bleed)",
                             "Embedded Dynamic Reciprocal Exchange QR Code",
-                            "Official JCI India & World Corporate Branding",
+                            "Official Chapter & Network Branding",
                             "Officer Role-specific color codes & crests"
                         )
                     )
@@ -520,7 +519,7 @@ fun JciResourcesScreen(
                 3 -> {
                     ComingSoonResourceCard(
                         emoji = "🏆",
-                        title = "JCI Official Certificate & Award Generator",
+                        title = "Chapter Certificate & Award Generator",
                         description = "Generate batch certificates for Outstanding Project Recognition, Guest Speaker Felicitations, Member of the Month, and Conference Participation with 1 click.",
                         expectedDate = "Phase 2 Rollout • January 2027",
                         features = listOf(
@@ -545,14 +544,14 @@ private fun GovernanceDocumentsView() {
     val docs = remember {
         listOf(
             GovernanceDoc(
-                title = "JCI Brand Guidelines 2026 (v1.2)",
-                subtitle = "Official PMS colors, Plus Jakarta Sans typography, clear space & logo usage rules",
+                title = "Chapter Brand & Typography Guide",
+                subtitle = "Official colors, Plus Jakarta Sans typography, clear space & logo usage rules",
                 tag = "BRANDING",
                 color = Color(0xFF0097D7)
             ),
             GovernanceDoc(
-                title = "JCI Constitution & Policy 2027",
-                subtitle = "Global & JCI India governing articles, Local Organization charter & membership bylaws",
+                title = "Chapter Constitution & Policy Manual",
+                subtitle = "Governing articles, chapter charter & membership bylaws",
                 tag = "CONSTITUTION",
                 color = Color(0xFF005BAA)
             ),
@@ -585,7 +584,7 @@ private fun GovernanceDocumentsView() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            "OFFICIAL JCI GOVERNANCE & MANUALS",
+            "OFFICIAL CHAPTER GOVERNANCE & MANUALS",
             fontSize = 11.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color(0xFF64748B)

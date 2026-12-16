@@ -6,7 +6,7 @@ struct ChapterWebsiteBuilderView: View {
     let presidentName: String
     let onBack: () -> Void
 
-    @State private var headline = "Welcome to JCI Tirupati Innovations"
+    @State private var headline = "Welcome to Our Chapter"
     @State private var aboutMessage = "Dedicated to leadership development, active citizenship, and impactful community projects throughout 2027."
     @State private var copiedLink = false
 
@@ -112,7 +112,7 @@ struct FramesView: View {
                             .clipShape(Circle())
                     }
                 }
-                Text("JCI Official Photo Frames")
+                Text("Chapter Official Photo Frames")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.jciTextDark)
                 Spacer()
@@ -126,7 +126,7 @@ struct FramesView: View {
                     .foregroundColor(.jciSkyBlue)
                 Text("Official 2027 Frames Available")
                     .font(.system(size: 16, weight: .bold))
-                Text("Fit and export official JCI ribbons and officer insignia directly over portrait photos.")
+                Text("Fit and export official chapter ribbons and officer insignia directly over portrait photos.")
                     .font(.system(size: 13))
                     .foregroundColor(.jciTextMuted)
                     .multilineTextAlignment(.center)

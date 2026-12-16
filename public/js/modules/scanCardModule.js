@@ -242,7 +242,7 @@ export function renderScanCardModule(container, user, { onOpenQrExchange } = {})
   function renderContactCard(c) {
     const img = resolveAssetUrl(c.photoUrl);
     const cleanPhone = (c.phone || '').replace(/[^0-9]/g, '');
-    const waText = encodeURIComponent(`Hello ${c.name || ''}! Great connecting with you at ${c.eventTag || 'JCI'}. Warm regards, ${user.name} (${user.chapterName || 'JCI'})`);
+    const waText = encodeURIComponent(`Hello ${c.name || ''}! Great connecting with you${c.eventTag ? ` at ${c.eventTag}` : ''}. Warm regards, ${user.name}${user.chapterName ? ` (${user.chapterName})` : ''}`);
 
     return `
       <div class="card-premium" style="padding:18px; display:flex; flex-direction:column; gap:10px;">

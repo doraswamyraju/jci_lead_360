@@ -1101,7 +1101,7 @@ struct ContactExchangeSheet: View {
 
     private func shareViaWhatsApp() {
         let vcard = ContactManager.shared.generateVCardString(member: member, chapterName: chapterName)
-        let message = "Hello! Here is the verified JCI Lead360 Contact for \(member.name):\n\nPhone: \(member.phone)\nChapter: \(member.chapterName ?? chapterName)\nRole: \(member.role ?? "Active Member")"
+        let message = "Hello! Here is the verified Lead 360 Contact for \(member.name):\n\nPhone: \(member.phone)\nChapter: \(member.chapterName ?? chapterName)\nRole: \(member.role ?? "Active Member")"
         let encoded = message.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         if let url = URL(string: "https://wa.me/?text=\(encoded)") {
             UIApplication.shared.open(url)

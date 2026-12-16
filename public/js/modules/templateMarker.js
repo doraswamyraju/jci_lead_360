@@ -870,11 +870,11 @@ export function renderTemplateMarker(container, onSavedCallback) {
     const dummyValues = {
       chapterLogo: '/assets/logo.png',
       presidentPhoto: '/assets/logo-square.jpg',
-      presidentName: 'JC Doraswamy Raju, President 2027',
+      presidentName: 'Doraswamy Raju, President 2027',
       dateTime: 'Sunday, 24th Jan 2027 • 6:30 PM',
-      venue: 'Royal Orchid Convention Center, Zone IV',
-      chiefGuest: 'JC Sen. National Dignitary, Guest of Honour',
-      custom_text: 'Installation Ceremony of 2027 Executive Board'
+      venue: 'Royal Orchid Convention Center',
+      chiefGuest: 'Distinguished Dignitary, Guest of Honour',
+      custom_text: 'Annual Installation Ceremony 2027'
     };
 
     await testRenderer.renderFlyer({

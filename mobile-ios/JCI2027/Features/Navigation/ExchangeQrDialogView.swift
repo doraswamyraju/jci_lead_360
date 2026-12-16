@@ -255,7 +255,7 @@ struct ExchangeQrDialogView: View {
                                 : "Exchange contacts with \(userName) (President, \(chapterName)): \(exchangeUrl)"
                             ShareLink(
                                 item: shareUrl,
-                                subject: Text(activeEventName != nil ? "JCI Event QR • \(activeEventName!)" : "JCI Digital Business Card"),
+                                subject: Text(activeEventName != nil ? "Event QR • \(activeEventName!)" : "Digital Business Card"),
                                 message: Text(shareMsg)
                             ) {
                                 HStack(spacing: 4) {

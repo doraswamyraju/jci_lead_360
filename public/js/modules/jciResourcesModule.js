@@ -37,8 +37,8 @@ function buildOfficialSvg(cw, line1, line2, isSecondary, isTransparent) {
   const c2 = toProperCase(line2);
   const shiftY = c2 ? -100 : 0;
   const bgRect = isTransparent ? '' : `<rect width="2400" height="1600" fill="${cw.bg}"/>`;
-  const secText = isSecondary
-    ? `<text x="185" y="${1070 + shiftY}" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="42" fill="${cw.wordmark}" opacity="0.85">Junior Chamber International</text>`
+    const secText = isSecondary
+    ? `<text x="185" y="${1070 + shiftY}" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="42" fill="${cw.wordmark}" opacity="0.85">${escapeHtml(user.chapterSubtitle || 'Chapter Leadership Network')}</text>`
     : '';
   const locText = !c2
     ? `<text x="185" y="${(isSecondary ? 1255 : 1305) + shiftY}" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="120" fill="${cw.loc}">${escapeHtml(c1)}</text>`
@@ -72,10 +72,10 @@ export function renderJciResourcesModule(container, user) {
   let isTransparent = false;
 
   const tabs = [
-    { id: 0, label: '🎨 Official Logo 2026', badge: 'Active' },
-    { id: 1, label: '📄 Letterhead', badge: 'Q1 2027' },
-    { id: 2, label: '🪪 Visiting Card', badge: 'Q1 2027' },
-    { id: 3, label: '🏆 Certificate', badge: 'Q1 2027' },
+    { id: 0, label: '🎨 Official Logo Maker', badge: 'Active' },
+    { id: 1, label: '📄 Letterhead', badge: 'Ready' },
+    { id: 2, label: '🪪 Visiting Card', badge: 'Ready' },
+    { id: 3, label: '🏆 Certificate', badge: 'Ready' },
     { id: 4, label: '📚 Governance', badge: 'Guides' }
   ];
 
@@ -114,10 +114,10 @@ export function renderJciResourcesModule(container, user) {
         <div class="card-premium" style="padding:20px 24px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div>
-              <h2 style="font-size:21px; font-weight:800; color:#0F182E;">🗂️ JCI Brand & Resources Hub</h2>
-              <p style="font-size:12.5px; color:#64748B;">Conforming to JCI Brand Guidelines 2026 (v1.2) • PMS 2925 C, 5395 C & 3255 C</p>
+              <h2 style="font-size:21px; font-weight:800; color:#0F182E;">🗂️ Brand & Resources Hub</h2>
+              <p style="font-size:12.5px; color:#64748B;">Vector Chapter Identity Studio, Stationery Templates & Governance Guides</p>
             </div>
-            <span class="badge badge-president">2026 Guidelines v1.2</span>
+            <span class="badge badge-president">Brand Identity Kit</span>
           </div>
 
           <div class="jci-pill-tabs">
@@ -128,9 +128,9 @@ export function renderJciResourcesModule(container, user) {
         </div>
 
         ${selectedCategory === 0 ? renderLogoStudio()
-          : selectedCategory === 1 ? renderComingSoon('📄', 'Official LO Letterhead Generator', 'Automated vector Letterhead creator with chapter logo, president signature zone, and postal footer conforming to JCI Brand Guidelines 2026.', ['Single & Double Page Executive Layouts', 'Pre-populated Chapter Executive Roster', 'Zone & National Affiliation Crests', 'Export as High-Resolution Print-Ready PDF'])
-          : selectedCategory === 2 ? renderComingSoon('🪪', 'Jaycee Visiting Card Kit', 'Customized double-sided business card templates incorporating dynamic personal QR code and official chapter branding.', ['Standard 3.5" x 2" Bleed & Cut Guides', 'High-Res Vector PDF for Commercial Printers', 'Dynamic vCard QR Code on Backside', 'Matte & Velvet Finish Simulation'])
-          : selectedCategory === 3 ? renderComingSoon('🏆', 'Official Citation & Certificate Maker', 'Generate certificates of appreciation, participation, and outstanding leadership recognition with gold foil borders and chapter seal.', ['Certificate of Appreciation & Participation', 'Zone Officer & Speaker Felicitation Templates', 'Dynamic Recipient Name & Project Title Insertion', 'Print-Ready Landscape Vector PDF Export'])
+          : selectedCategory === 1 ? renderComingSoon('📄', 'Chapter Letterhead Generator', 'Automated vector Letterhead creator with chapter logo, president signature zone, and official postal footer.', ['Single & Double Page Executive Layouts', 'Pre-populated Chapter Executive Roster', 'Regional & Federation Affiliation Crests', 'Export as High-Resolution Print-Ready PDF'])
+          : selectedCategory === 2 ? renderComingSoon('🪪', 'Member Visiting Card Kit', 'Customized double-sided business card templates incorporating dynamic personal QR code and official chapter branding.', ['Standard 3.5" x 2" Bleed & Cut Guides', 'High-Res Vector PDF for Commercial Printers', 'Dynamic vCard QR Code on Backside', 'Matte & Velvet Finish Simulation'])
+          : selectedCategory === 3 ? renderComingSoon('🏆', 'Official Citation & Certificate Maker', 'Generate certificates of appreciation, participation, and outstanding leadership recognition with gold foil borders and chapter seal.', ['Certificate of Appreciation & Participation', 'Officer & Guest Speaker Felicitation Templates', 'Dynamic Recipient Name & Project Title Insertion', 'Print-Ready Landscape Vector PDF Export'])
           : renderGovernance()}
       </div>
     `;
@@ -169,7 +169,7 @@ export function renderJciResourcesModule(container, user) {
           const cw = COLOURWAYS.find(c => c.id === btn.getAttribute('data-cw'));
           if (!cw) return;
           const svg = buildOfficialSvg(cw, line1, line2, isSecondary, isTransparent);
-          downloadPngFromSvg(svg, `JCI_${toProperCase(line1 || 'Chapter').replace(/\s+/g, '_')}_${cw.id}.png`);
+          downloadPngFromSvg(svg, `Chapter_${toProperCase(line1 || 'Brand').replace(/\s+/g, '_')}_${cw.id}.png`);
         });
       });
 
@@ -178,7 +178,7 @@ export function renderJciResourcesModule(container, user) {
           const cw = COLOURWAYS.find(c => c.id === btn.getAttribute('data-cw'));
           if (!cw) return;
           const svg = buildOfficialSvg(cw, line1, line2, isSecondary, isTransparent);
-          downloadSvg(svg, `JCI_${toProperCase(line1 || 'Chapter').replace(/\s+/g, '_')}_${cw.id}.svg`);
+          downloadSvg(svg, `Chapter_${toProperCase(line1 || 'Brand').replace(/\s+/g, '_')}_${cw.id}.svg`);
         });
       });
     }
@@ -197,7 +197,7 @@ export function renderJciResourcesModule(container, user) {
             <input id="logo-line2" class="form-control" value="${escapeHtml(line2)}" placeholder="e.g. Innovations" />
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; cursor:pointer; padding-top:18px;">
-            <input type="checkbox" id="logo-sec" ${isSecondary ? 'checked' : ''} /> Secondary Logo ("Junior Chamber International")
+            <input type="checkbox" id="logo-sec" ${isSecondary ? 'checked' : ''} /> Secondary Organization Subtitle
           </label>
           <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; cursor:pointer; padding-top:18px;">
             <input type="checkbox" id="logo-trans" ${isTransparent ? 'checked' : ''} /> Transparent PNG Background
@@ -241,10 +241,10 @@ export function renderJciResourcesModule(container, user) {
 
   function renderGovernance() {
     const docs = [
-      { title: 'JCI Brand Guidelines 2026 (v1.2)', sub: 'Official PMS Palette (#0097D7, #130F2D, #57BCBC), Plus Jakarta Sans & Proper Case Rules', tag: 'Identity' },
-      { title: 'JCI Constitution & Policy Manual', sub: 'Charter governance, LOM bylaws, board responsibilities, and parliamentary procedures', tag: 'Governance' },
-      { title: '100% Efficiency 2027 Checklist', sub: 'Monthly reporting calendar, mandatory GBM/budget filings, and TOYP nominations', tag: 'Operations' },
-      { title: 'Protocol & Flag Salutation Handbook', sub: 'Official JCI Creed, invocation order, dais seating, and ceremony scripts', tag: 'Protocol' }
+      { title: 'Chapter Brand & Typography Guide', sub: 'Official Color Palette, Plus Jakarta Sans & Proper Case Logo Standards', tag: 'Identity' },
+      { title: 'Chapter Constitution & Policy Manual', sub: 'Charter governance, chapter bylaws, board responsibilities, and parliamentary procedures', tag: 'Governance' },
+      { title: '100% Efficiency Checklist', sub: 'Monthly reporting calendar, mandatory GBM/budget filings, and annual award nominations', tag: 'Operations' },
+      { title: 'Protocol & Ceremony Handbook', sub: 'Official oath, invocation order, dais seating, and ceremony scripts', tag: 'Protocol' }
     ];
     return `
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;">

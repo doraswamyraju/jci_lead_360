@@ -102,7 +102,7 @@ fun AdminAppContainer(
                             color = Color.White
                         )
                         Text(
-                            "Zone IV Master Administration",
+                            "Chapter Network Administration",
                             fontSize = 11.sp,
                             color = Color(0xFFBAE6FD)
                         )
@@ -357,7 +357,7 @@ fun AdminUsersView(
                         }
 
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(u.chapterName ?: "JCI Chapter", fontSize = 12.sp, color = Color(0xFF64748B))
+                        Text(u.chapterName ?: "Partner Chapter", fontSize = 12.sp, color = Color(0xFF64748B))
                         Text(u.email ?: "", fontSize = 11.sp, color = Color(0xFF94A3B8))
                     }
                 }

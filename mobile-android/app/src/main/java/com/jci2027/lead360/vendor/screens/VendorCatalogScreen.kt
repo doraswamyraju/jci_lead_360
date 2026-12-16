@@ -198,7 +198,7 @@ fun VendorCatalogScreen(
                                         shape = RoundedCornerShape(4.dp)
                                     ) {
                                         Text(
-                                            "JCI APPROVED",
+                                            "VERIFIED SUPPLY",
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = royalBlue,

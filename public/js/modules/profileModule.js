@@ -66,7 +66,7 @@ export function renderProfileModule(container, user, { onUserUpdated } = {}) {
                   <div style="background:#fff; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center;">
                     <img src="${escapeHtml(resolvedLogo)}" onerror="this.src='/assets/logo.png'" style="height:26px; width:auto; object-fit:contain;" />
                   </div>
-                  <span style="font-size:10px; font-weight:800; letter-spacing:1px; color:#BAE6FD; background:rgba(255,255,255,0.12); padding:4px 10px; border-radius:14px;">JCI 2027 • TAP TO FLIP ↻</span>
+                  <span style="font-size:10px; font-weight:800; letter-spacing:1px; color:#BAE6FD; background:rgba(255,255,255,0.12); padding:4px 10px; border-radius:14px;">LEAD 360 • TAP TO FLIP ↻</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:14px; margin:12px 0;">
@@ -76,7 +76,7 @@ export function renderProfileModule(container, user, { onUserUpdated } = {}) {
                   <div>
                     <div style="font-size:18px; font-weight:800;">${escapeHtml(user.name)}</div>
                     <div style="font-size:12px; font-weight:700; color:#36BBA6;">${escapeHtml(user.role || 'PRESIDENT')}</div>
-                    <div style="font-size:12px; color:rgba(255,255,255,0.85); margin-top:2px;">${escapeHtml(user.chapterName || 'JCI Chapter')} • ${escapeHtml(user.zone || 'Zone XXVI')}</div>
+                    <div style="font-size:12px; color:rgba(255,255,255,0.85); margin-top:2px;">${escapeHtml(user.chapterName || 'Partner Chapter')} • ${escapeHtml(user.zone || 'Chapter Network')}</div>
                   </div>
                 </div>
 
@@ -133,7 +133,7 @@ export function renderProfileModule(container, user, { onUserUpdated } = {}) {
               </label>
             </div>
             <div><label style="font-size:12px; font-weight:700;">Chapter Name</label><input id="pc-name" class="form-control" value="${escapeHtml(user.chapterName || '')}" required /></div>
-            <div><label style="font-size:12px; font-weight:700;">Zone</label><input id="pc-zone" class="form-control" value="${escapeHtml(user.zone || 'Zone XXVI')}" /></div>
+            <div><label style="font-size:12px; font-weight:700;">Region / Zone</label><input id="pc-zone" class="form-control" value="${escapeHtml(user.zone || 'Chapter Network')}" /></div>
             <div><label style="font-size:12px; font-weight:700;">Chapter Email</label><input id="pc-email" class="form-control" value="${escapeHtml(chapterEmail)}" placeholder="info@chapter.org" /></div>
             <div><label style="font-size:12px; font-weight:700;">Chapter Phone</label><input id="pc-phone" class="form-control" value="${escapeHtml(chapterPhone)}" placeholder="+91 98765 43210" /></div>
             <button type="submit" class="btn-primary" style="background:linear-gradient(90deg,#0097D8,#36BBA6);">Save Chapter Settings</button>

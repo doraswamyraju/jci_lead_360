@@ -56,10 +56,10 @@ struct ProfileView: View {
 
         _presidentNameInput = State(initialValue: UserDefaults.standard.string(forKey: "auth_name") ?? name)
         _presidentPhone = State(initialValue: UserDefaults.standard.string(forKey: "auth_phone") ?? "+91 98765 43210")
-        _presidentEmail = State(initialValue: UserDefaults.standard.string(forKey: "saved_email") ?? "president@jcitirupati.com")
+        _presidentEmail = State(initialValue: UserDefaults.standard.string(forKey: "saved_email") ?? "president@chapter.org")
         _chapterNameInput = State(initialValue: UserDefaults.standard.string(forKey: "auth_chapter") ?? chapterName)
-        _chapterZone = State(initialValue: UserDefaults.standard.string(forKey: "chapter_zone") ?? "Zone IV")
-        _chapterEmail = State(initialValue: UserDefaults.standard.string(forKey: "chapter_email") ?? "info@jcitirupati.com")
+        _chapterZone = State(initialValue: UserDefaults.standard.string(forKey: "chapter_zone") ?? "Chapter Network")
+        _chapterEmail = State(initialValue: UserDefaults.standard.string(forKey: "chapter_email") ?? "info@chapter.org")
         _chapterPhone = State(initialValue: UserDefaults.standard.string(forKey: "chapter_phone") ?? "+91 98765 43210")
     }
 
@@ -84,7 +84,7 @@ struct ProfileView: View {
                         Text("President Profile & Settings")
                             .font(.system(size: 18, weight: .bold))
                             .foregroundColor(.jciTextDark)
-                        Text("Official JCI Digital ID & Chapter Parameters")
+                        Text("Official Digital ID & Chapter Parameters")
                             .font(.system(size: 11))
                             .foregroundColor(.jciTextMuted)
                     }
@@ -181,7 +181,7 @@ struct ProfileView: View {
 
                     VStack(spacing: 10) {
                         ProfileInputField(label: "Chapter Organization Name", text: $chapterNameInput)
-                        ProfileInputField(label: "JCI Zone / Region", text: $chapterZone)
+                        ProfileInputField(label: "Zone / Region", text: $chapterZone)
                         ProfileInputField(label: "Chapter Official Email", text: $chapterEmail, keyboardType: .emailAddress)
                         ProfileInputField(label: "Chapter Official Phone", text: $chapterPhone, keyboardType: .phonePad)
                     }
@@ -620,7 +620,7 @@ struct JciDigitalBusinessCardView: View {
                                 .frame(width: 32, height: 32)
                                 .cornerRadius(6)
                         } else {
-                            Text("JCI")
+                            Text("L360")
                                 .font(.system(size: 13, weight: .black))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 7)
@@ -630,7 +630,7 @@ struct JciDigitalBusinessCardView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("Junior Chamber International")
+                            Text("Chapter Command Center")
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundColor(Color(hex: "64748B"))
                                 .tracking(0.5)
@@ -703,7 +703,7 @@ struct JciDigitalBusinessCardView: View {
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(Color(hex: "0097D7"))
 
-                            Text("MEMBER ID: JCI-2027-\(String(presidentName.prefix(3)).uppercased())")
+                            Text("MEMBER ID: L360-\(String(presidentName.prefix(3)).uppercased())")
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundColor(Color(hex: "15803D"))
                                 .padding(.horizontal, 6)

@@ -24,14 +24,14 @@ export function renderPresidentStore(container, user) {
             <h2 style="font-size: 22px; font-weight: 800; color: var(--dark); letter-spacing: -0.4px; margin: 0;">🛒 Official Chapter Store & Procurement</h2>
             <span style="background: linear-gradient(135deg, #0097D8 0%, #0284c7 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; box-shadow: 0 2px 6px rgba(0,151,216,0.3);">Live Auto-Branding</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Exclusive procurement portal for installation kits, awards, roll-up standees and apparel from certified JCI Zone IV vendors.</p>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Exclusive procurement portal for installation kits, awards, roll-up standees and apparel from certified chapter vendors.</p>
         </div>
 
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(22,163,74,0.08);">
           <div style="width: 12px; height: 12px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.2);"></div>
           <div>
             <div style="font-size: 10px; font-weight: 800; color: #166534; text-transform: uppercase; letter-spacing: 0.5px;">Auto-Branding Active</div>
-            <div style="font-size: 13px; font-weight: 800; color: #14532d;">${user.chapterName || 'JCI Chapter'}</div>
+            <div style="font-size: 13px; font-weight: 800; color: #14532d;">${user.chapterName || 'Partner Chapter'}</div>
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function renderPresidentStore(container, user) {
               <h3 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.3;">${item.name}</h3>
             </div>
             <div style="font-size: 12px; color: #64748b; line-height: 1.45; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-              ${item.description || 'Premium official JCI specification merchandise with custom chapter engraving.'}
+              ${item.description || 'Premium official chapter specification merchandise with custom chapter engraving.'}
             </div>
 
             <!-- Features Tags -->
@@ -258,9 +258,9 @@ export function renderPresidentStore(container, user) {
           ctx.textAlign = layer.align || 'center';
           ctx.textBaseline = 'middle';
 
-          let textVal = layer.defaultText || 'JCI CHAPTER';
+          let textVal = layer.defaultText || 'CHAPTER EDITION';
           if (layer.type === 'recipient_name') textVal = `Presented to ${u.name || 'President'}`;
-          if (layer.type === 'chapter_name') textVal = (u.chapterName || 'JCI CHAPTER').toUpperCase();
+          if (layer.type === 'chapter_name') textVal = (u.chapterName || 'PARTNER CHAPTER').toUpperCase();
           if (layer.type === 'date_time') textVal = 'Tenure 2027';
 
           if (layer.uppercase) textVal = textVal.toUpperCase();
@@ -325,16 +325,16 @@ function openCustomizerModal(item, user, token, isQuoteOnly) {
 
   let orderMode = 'single'; // 'single' or 'batch'
   let batchRecipients = [
-    { name: `JC HGF ${user.name || 'Doraswamy Raju'}`, title: 'Chapter President' },
-    { name: 'JC Sen. Rajesh Varma', title: 'VP Management' },
-    { name: 'JC Anita Sharma', title: 'Secretary 2027' }
+    { name: `${user.name || 'Doraswamy Raju'}`, title: 'Chapter President' },
+    { name: 'Rajesh Varma', title: 'VP Management' },
+    { name: 'Anita Sharma', title: 'Secretary 2027' }
   ];
   let currentBatchIdx = 0;
 
   const customValues = {
-    chapterName: user.chapterName || 'JCI Tirupati Innovations',
-    eventTitle: '34th Annual Installation Ceremony 2027',
-    recipientName: `JC HGF ${user.name || 'Doraswamy Raju'}`,
+    chapterName: user.chapterName || 'Partner Chapter',
+    eventTitle: 'Annual Installation Ceremony 2027',
+    recipientName: `${user.name || 'Chapter President'}`,
     dateTime: '15th Jan 2027 • 6:30 PM',
     customNotes: '',
     quantity: 1,
@@ -549,7 +549,7 @@ function openCustomizerModal(item, user, token, isQuoteOnly) {
           ctx.textAlign = layer.align || 'center';
           ctx.textBaseline = 'middle';
 
-          let textVal = layer.defaultText || 'JCI CHAPTER';
+          let textVal = layer.defaultText || 'CHAPTER EDITION';
           if (layer.type === 'recipient_name') textVal = activeRecipient;
           if (layer.type === 'event_name') textVal = activeEvent;
           if (layer.type === 'chapter_name') textVal = customValues.chapterName.toUpperCase();
