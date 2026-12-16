@@ -454,7 +454,7 @@ fun MembersAndNetworkingScreen(
 
     // 6. Chapter Registration QR Dialog
     if (showRegistrationQrDialog) {
-        val regUrl = "https://lead.sriddha.com/join/chap_tirupati_01"
+        val regUrl = "https://lead.jcitirupatiinnovations.com/join/chap_tirupati_01"
         val regQr = remember { QrCodeGenerator.generateQrBitmap(regUrl, 480, 480) }
         AlertDialog(
             onDismissRequest = { showRegistrationQrDialog = false },

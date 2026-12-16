@@ -2,7 +2,7 @@ import Foundation
 
 class ApiService {
     static let shared = ApiService()
-    let baseUrl = "https://lead.sriddha.com"
+    let baseUrl = "https://lead.jcitirupatiinnovations.com"
 
     private init() {}
 

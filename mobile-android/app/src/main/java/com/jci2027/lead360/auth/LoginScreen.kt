@@ -197,7 +197,7 @@ fun LoginScreen(
                 }
             } catch (e: Exception) {
                 isLoading = false
-                errorMessage = "Network error: ${e.localizedMessage ?: "Unable to connect to lead.sriddha.com"}"
+                errorMessage = "Network error: ${e.localizedMessage ?: "Unable to connect to lead.jcitirupatiinnovations.com"}"
             }
         }
     }

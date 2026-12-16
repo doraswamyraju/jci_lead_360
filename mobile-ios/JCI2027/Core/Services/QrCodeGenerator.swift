@@ -5,7 +5,7 @@ import CoreImage.CIFilterBuiltins
 import UIKit
 
 class QrCodeGenerator {
-    static func buildExchangeUrl(leaderId: String = "usr_pres_01", eventName: String? = nil, baseUrl: String = "https://lead.sriddha.com") -> String {
+    static func buildExchangeUrl(leaderId: String = "usr_pres_01", eventName: String? = nil, baseUrl: String = "https://lead.jcitirupatiinnovations.com") -> String {
         let base = "\(baseUrl)/card/\(leaderId)"
         if let rawEvent = eventName?.trimmingCharacters(in: .whitespacesAndNewlines), !rawEvent.isEmpty,
            let encoded = rawEvent.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {

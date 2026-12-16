@@ -55,7 +55,7 @@ object QrCodeGenerator {
     fun buildExchangeUrl(
         leaderId: String = "usr_pres_01",
         eventName: String? = null,
-        baseUrl: String = "https://lead.sriddha.com"
+        baseUrl: String = "https://lead.jcitirupatiinnovations.com"
     ): String {
         val base = "$baseUrl/card/$leaderId"
         val cleanEvent = eventName?.trim()
@@ -76,7 +76,7 @@ object QrCodeGenerator {
         chapter: String,
         phone: String,
         email: String,
-        website: String = "https://lead.sriddha.com"
+        website: String = "https://lead.jcitirupatiinnovations.com"
     ): String {
         return buildString {
             appendLine("BEGIN:VCARD")

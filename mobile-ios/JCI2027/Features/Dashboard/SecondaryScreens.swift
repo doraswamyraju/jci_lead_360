@@ -34,12 +34,12 @@ struct ChapterWebsiteBuilderView: View {
                     Text("Live Web Link")
                         .font(.system(size: 14, weight: .bold))
                     HStack {
-                        Text("https://lead.sriddha.com/lo/tirupati")
+                        Text("https://lead.jcitirupatiinnovations.com/lo/tirupati")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.jciRoyalBlue)
                         Spacer()
                         Button(action: {
-                            UIPasteboard.general.string = "https://lead.sriddha.com/lo/tirupati"
+                            UIPasteboard.general.string = "https://lead.jcitirupatiinnovations.com/lo/tirupati"
                             copiedLink = true
                         }) {
                             Text(copiedLink ? "Copied!" : "Copy")

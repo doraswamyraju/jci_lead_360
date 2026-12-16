@@ -18,7 +18,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    const val BASE_URL = "https://lead.sriddha.com"
+    const val BASE_URL = "https://lead.jcitirupatiinnovations.com"
 
     private val resilientContactDeserializer = object : JsonDeserializer<SaveContactRequest> {
         override fun deserialize(

@@ -62,7 +62,7 @@ fun AdminAppContainer(
                     val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
                     val client = OkHttpClient.Builder().addInterceptor(logging).build()
                     val retrofit = Retrofit.Builder()
-                        .baseUrl("https://lead.sriddha.com")
+                        .baseUrl("https://lead.jcitirupatiinnovations.com")
                         .client(client)
                         .addConverterFactory(GsonConverterFactory.create())
                         .build()
@@ -268,7 +268,7 @@ fun AdminVendorsView(
                                 try {
                                     val client = OkHttpClient.Builder().build()
                                     val retrofit = Retrofit.Builder()
-                                        .baseUrl("https://lead.sriddha.com")
+                                        .baseUrl("https://lead.jcitirupatiinnovations.com")
                                         .client(client)
                                         .addConverterFactory(GsonConverterFactory.create())
                                         .build()

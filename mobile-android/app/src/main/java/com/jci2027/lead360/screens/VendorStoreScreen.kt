@@ -99,10 +99,10 @@ fun VendorStoreScreen(
 
     val displayItems = catalogItems.ifEmpty {
         listOf(
-            CatalogItem("cat_01", "JCI Crystal Memento", "Mementoes", 1250.0, "piece", "Premium crystal memento with JCI logo engraving. Ideal for installations, awards and recognitions.", imageUrl = "https://lead.sriddha.com/assets/item_memento.png", leadTime = "3-4 Days", vendorName = "Rs Creations"),
-            CatalogItem("cat_02", "Banners & Standees", "Banners", 1450.0, "unit", "Star flex heavy duty roll-up standees (6x3 ft) with metal hardware & zip carry case.", imageUrl = "https://lead.sriddha.com/assets/item_banner.png", leadTime = "24 Hours", vendorName = "Rs Creations"),
-            CatalogItem("cat_03", "Brochures & Flyers", "Brochures", 8.5, "piece", "170 GSM art paper tri-fold brochures with glossy lamination for chapter events.", imageUrl = "https://lead.sriddha.com/assets/item_brochure.png", leadTime = "2 Days", vendorName = "Rs Creations"),
-            CatalogItem("cat_04", "Apparel & Merchandise", "Merchandise", 450.0, "piece", "Official JCI dry-fit collared polo t-shirt with embroidered crest on chest.", imageUrl = "https://lead.sriddha.com/assets/item_apparel.png", leadTime = "5 Days", vendorName = "Rs Creations")
+            CatalogItem("cat_01", "JCI Crystal Memento", "Mementoes", 1250.0, "piece", "Premium crystal memento with JCI logo engraving. Ideal for installations, awards and recognitions.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_memento.png", leadTime = "3-4 Days", vendorName = "Rs Creations"),
+            CatalogItem("cat_02", "Banners & Standees", "Banners", 1450.0, "unit", "Star flex heavy duty roll-up standees (6x3 ft) with metal hardware & zip carry case.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_banner.png", leadTime = "24 Hours", vendorName = "Rs Creations"),
+            CatalogItem("cat_03", "Brochures & Flyers", "Brochures", 8.5, "piece", "170 GSM art paper tri-fold brochures with glossy lamination for chapter events.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_brochure.png", leadTime = "2 Days", vendorName = "Rs Creations"),
+            CatalogItem("cat_04", "Apparel & Merchandise", "Merchandise", 450.0, "piece", "Official JCI dry-fit collared polo t-shirt with embroidered crest on chest.", imageUrl = "https://lead.jcitirupatiinnovations.com/assets/item_apparel.png", leadTime = "5 Days", vendorName = "Rs Creations")
         )
     }
 
@@ -239,7 +239,7 @@ fun VendorStoreScreen(
                                         .background(Color(0xFFF1F5F9)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    val fullImgUrl = if (item.imageUrl.startsWith("http")) item.imageUrl else "https://lead.sriddha.com${item.imageUrl}"
+                                    val fullImgUrl = if (item.imageUrl.startsWith("http")) item.imageUrl else "https://lead.jcitirupatiinnovations.com${item.imageUrl}"
                                     var imgFailed by remember(fullImgUrl) { mutableStateOf(false) }
                                     if (!imgFailed) {
                                         AsyncImage(
@@ -402,7 +402,7 @@ fun InteractiveCustomizerDialog(
     LaunchedEffect(customChapter, customEvent, customRecipient, item) {
         withContext(Dispatchers.IO) {
             try {
-                val fullUrl = if (item.imageUrl.startsWith("http")) item.imageUrl else "https://lead.sriddha.com${item.imageUrl}"
+                val fullUrl = if (item.imageUrl.startsWith("http")) item.imageUrl else "https://lead.jcitirupatiinnovations.com${item.imageUrl}"
                 val loader = ImageLoader(context)
                 val req = ImageRequest.Builder(context).data(fullUrl).allowHardware(false).build()
                 val result = (loader.execute(req) as? SuccessResult)?.drawable as? BitmapDrawable

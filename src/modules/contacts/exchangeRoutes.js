@@ -71,7 +71,7 @@ export async function buildLeaderVCard(leader, chapter, customEventTag = '') {
     leader.phone ? `TEL;TYPE=CELL,VOICE:${leader.phone}` : '',
     leader.email ? `EMAIL;TYPE=PREF,INTERNET:${leader.email}` : '',
     photoVcardLine,
-    'URL:https://lead.sriddha.com',
+    'URL:https://lead.jcitirupatiinnovations.com',
     `NOTE:${noteText}`,
     'END:VCARD'
   ].filter(Boolean).join('\r\n');
@@ -125,7 +125,7 @@ router.get('/profile/:userId', (req, res) => {
         zone: zone,
         phone: user.phone || '',
         email: user.email || '',
-        website: 'https://lead.sriddha.com',
+        website: 'https://lead.jcitirupatiinnovations.com',
         photoUrl: leaderPhoto,
         chapterLogoUrl: chapter?.logoUrl || ''
       }
