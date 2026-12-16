@@ -69,7 +69,7 @@ export function renderSidebar(user, activeModule, onSelectModule) {
       <!-- Top Brand Logo + Collapse Toggle Button -->
       <div style="padding: 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between;">
         <div class="sidebar-hide-collapsed" style="background: #ffffff; border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex: 1; margin-right: 8px;">
-          <img src="${escapeHtml(logoUrl)}" alt="JCI LEAD360" onerror="this.src='/assets/logo.png'" style="max-height: 34px; width: auto; object-fit: contain;" />
+          <img src="${escapeHtml(logoUrl)}" alt="Lead 360" onerror="this.src='/assets/logo.png'" style="max-height: 34px; width: auto; object-fit: contain;" />
         </div>
 
         <button id="btn-toggle-sidebar" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); width: 34px; height: 34px; border-radius: 8px; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.2s;" title="Toggle Sidebar">
@@ -124,7 +124,7 @@ export function renderSidebar(user, activeModule, onSelectModule) {
 
       <!-- Bottom Platform Info -->
       <div class="sidebar-hide-collapsed" style="padding: 10px 12px; margin: 10px; border-radius: 10px; background: rgba(0,0,0,0.22); font-size: 11px; color: #64748b; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
-        <div style="color: #94a3b8; font-weight: 600; font-size: 10px; margin-bottom: 2px;">JCI LEAD360 • Year 2027</div>
+        <div style="color: #94a3b8; font-weight: 600; font-size: 10px; margin-bottom: 2px;">Lead 360 • JCI Tirupati Innovations</div>
         <div style="color: #36BBA6; font-size: 9px; font-weight: 700;">● iOS & ANDROID SYNCED</div>
       </div>
     </aside>

@@ -24,7 +24,7 @@ export function renderTopbar(
         </button>
         <div style="min-width: 0;">
           <div style="font-size: 16px; font-weight: 800; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${escapeHtml(user.businessName || user.chapterName || 'JCI LEAD360 Master Portal')}
+            ${escapeHtml(user.businessName || user.chapterName || 'Lead 360 Command Portal')}
           </div>
           <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
             <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #36BBA6;"></span>

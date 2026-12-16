@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,10 +39,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import com.jci2027.lead360.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -216,16 +220,31 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically)
         ) {
-            // Brand Logo & Header (matches iOS LoginView.swift)
+            // Brand Logo & Header (matches web & iOS)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                JciGradientShieldIcon(modifier = Modifier.size(56.dp))
+                Box(
+                    modifier = Modifier
+                        .shadow(14.dp, RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color.White)
+                        .padding(horizontal = 18.dp, vertical = 10.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.lead360_logo),
+                        contentDescription = "Lead 360 Logo",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .widthIn(max = 260.dp)
+                            .heightIn(max = 64.dp)
+                    )
+                }
 
                 Text(
-                    text = "JCI LEAD360",
-                    fontSize = 32.sp,
+                    text = "Lead 360",
+                    fontSize = 30.sp,
                     fontWeight = FontWeight.Black,
                     color = Color.White,
                     letterSpacing = 0.2.sp,
@@ -233,10 +252,10 @@ fun LoginScreen(
                 )
 
                 Text(
-                    text = "Official Command Suite for JCI 2027 Leaders",
-                    fontSize = 14.sp,
+                    text = "Digital Support for JCI Leaders • Powered by JCI Tirupati Innovations",
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = Color.White.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center
                 )
             }

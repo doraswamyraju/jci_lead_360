@@ -54,7 +54,7 @@ export function renderScanCardModule(container, user, { onOpenQrExchange } = {})
       c.phone ? `TEL;TYPE=CELL:${c.phone}` : '',
       c.email ? `EMAIL:${c.email}` : '',
       c.website ? `URL:${c.website}` : '',
-      `NOTE:${c.eventTag ? `Met at ${c.eventTag}` : 'JCI LEAD360 Rolodex'}`,
+      `NOTE:${c.eventTag ? `Met at ${c.eventTag}` : 'Lead 360 Rolodex'}`,
       'END:VCARD'
     ].filter(Boolean).join('\r\n');
     const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });

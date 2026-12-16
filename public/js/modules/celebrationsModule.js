@@ -338,7 +338,7 @@ export function renderCelebrationsModule(container, user, { preselectedMember, o
       const msg = encodeURIComponent(
         `🎉 *${wishType}, ${selectedMember?.name || 'Dear JC'}!*\n\n` +
         `Warm greetings from *${user.name}* & all members of *${user.chapterName || 'JCI Chapter'}*!\n` +
-        `_Sent via JCI LEAD360_`
+        `_Sent via Lead 360_`
       );
       window.open(cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
     });

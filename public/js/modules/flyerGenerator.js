@@ -332,7 +332,7 @@ export function renderFlyerGenerator(container, user) {
         (formValues.event_date_time ? `📅 *Date & Time:* ${formValues.event_date_time}\n` : '') +
         (formValues.event_venue ? `📍 *Venue:* ${formValues.event_venue}\n` : '') +
         `👤 *President:* ${formValues.president_name || user.name}\n\n` +
-        `_Generated via JCI LEAD360_`
+        `_Generated via Lead 360_`
       );
       window.open(`https://wa.me/?text=${message}`, '_blank');
     });

@@ -27,13 +27,14 @@ struct LoginView: View {
                             .frame(width: 56, height: 56)
                             .foregroundStyle(JciGradients.shield)
 
-                        Text("JCI LEAD360")
+                        Text("Lead 360")
                             .font(.system(size: 32, weight: .black, design: .rounded))
                             .foregroundColor(.white)
 
-                        Text("Official Command Suite for JCI 2027 Leaders")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white.opacity(0.8))
+                        Text("Digital Support for JCI Leaders • Powered by JCI Tirupati Innovations")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.white.opacity(0.85))
+                            .multilineTextAlignment(.center)
                     }
 
                     // Login Card
